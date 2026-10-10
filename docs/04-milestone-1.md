@@ -31,7 +31,7 @@ These exist so the shared Playwright specs (`benchmark/e2e-shared`) run unchange
 - **Slug**: lower-case, hyphenated name (`Hooli` becomes `hooli`).
 - **Not found = no access**: a foreign org, a foreign expense, and an id that does not exist render the same not-found page. Never a "forbidden" page.
 - **Invitation email**: contains exactly one link, to `{baseURL}/invitations/{token}`; tokens are stored hashed. The link works once.
-- **Mail**: SMTP to `localhost:1025` (Mailpit). **Identity provider**: the stack's Google/OIDC config points at `http://localhost:4400/google`, client id `teamspend`.
+- **Mail**: SMTP to `localhost:1125` (Mailpit). **Identity provider**: the stack's Google/OIDC config points at `http://localhost:4400/google`, client id `teamspend`.
 - **Seed**: `pnpm seed` (or the documented equivalent) loads `shared-fixtures/dataset/data` and puts receipt files in object storage. The adapter's `resetToSeed()` calls it.
 - **Adapter**: `e2e/adapter.ts` in the implementation default-exports an `Adapter` (see `benchmark/e2e-shared/src/contract.ts`). Selectors and URLs live there and nowhere else.
 

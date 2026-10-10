@@ -1,0 +1,12 @@
+{
+  "name": "@org/web",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "name": "web",
+    "tags": [
+      "scope:app",
+      "type:app"
+    ]
+  }
+}

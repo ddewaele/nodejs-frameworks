@@ -1,0 +1,6 @@
+packages:
+  - 'apps/*'
+  - 'libs/domain/*'
+  - 'libs/infra/*'
+  - 'libs/shared/*'
+  - 'tools/*'

@@ -1,0 +1,14 @@
+{
+  "name": "@teamspend/seed",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "seed": "node --env-file=../../.env src/seed.ts"
+  },
+  "nx": { "name": "seed", "tags": ["scope:app", "type:tool"] },
+  "dependencies": {
+    "@teamspend/dataset": "link:../../../shared-fixtures/dataset",
+    "@teamspend/infra-prisma": "workspace:*"
+  }
+}

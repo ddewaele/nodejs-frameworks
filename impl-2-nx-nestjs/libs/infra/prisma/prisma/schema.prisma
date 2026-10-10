@@ -1,0 +1,210 @@
+// Milestone 1 subset of the TeamSpend model (spec 01 §5.1). Budgets, imports, reports,
+// integrations, API keys and notifications arrive with their milestones.
+// Money is integer minor units. `reportId` and `importJobId` are plain columns until their tables exist.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  owner
+  admin
+  approver
+  member
+}
+
+enum InvitationStatus {
+  pending
+  accepted
+  revoked
+  expired
+}
+
+enum ExpenseStatus {
+  draft
+  submitted
+  approved
+  rejected
+  reimbursed
+}
+
+enum ExpenseSource {
+  manual
+  import
+  api
+}
+
+enum ReceiptProcessingStatus {
+  pending
+  done
+  failed
+}
+
+enum ActorType {
+  user
+  apikey
+  system
+}
+
+model User {
+  id          String   @id @db.Uuid
+  email       String   @unique
+  displayName String
+  avatarUrl   String?
+  locale      String   @default("en")
+  timezone    String
+  createdAt   DateTime @db.Timestamptz(3)
+
+  identities  Identity[]
+  memberships Membership[]
+
+  @@map("users")
+}
+
+model Identity {
+  provider          String
+  providerAccountId String
+  userId            String @db.Uuid
+  user              User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@index([userId])
+  @@map("identities")
+}
+
+model Organisation {
+  id           String    @id @db.Uuid
+  name         String
+  slug         String    @unique
+  baseCurrency String    @db.Char(3)
+  createdAt    DateTime  @db.Timestamptz(3)
+  deletedAt    DateTime? @db.Timestamptz(3)
+
+  memberships Membership[]
+  invitations Invitation[]
+  categories  Category[]
+  expenses    Expense[]
+
+  @@map("organisations")
+}
+
+model Membership {
+  userId   String   @db.Uuid
+  orgId    String   @db.Uuid
+  role     Role
+  joinedAt DateTime @db.Timestamptz(3)
+  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  org      Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@id([userId, orgId])
+  @@index([orgId])
+  @@map("memberships")
+}
+
+model Invitation {
+  id              String           @id @db.Uuid
+  orgId           String           @db.Uuid
+  email           String
+  role            Role
+  tokenHash       String           @unique
+  invitedByUserId String           @db.Uuid
+  createdAt       DateTime         @db.Timestamptz(3)
+  expiresAt       DateTime         @db.Timestamptz(3)
+  acceptedAt      DateTime?        @db.Timestamptz(3)
+  status          InvitationStatus
+  org             Organisation     @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, status])
+  @@map("invitations")
+}
+
+model Category {
+  id         String       @id @db.Uuid
+  orgId      String       @db.Uuid
+  name       String
+  colour     String
+  isArchived Boolean      @default(false)
+  isDefault  Boolean      @default(false)
+  org        Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  expenses   Expense[]
+
+  @@unique([orgId, name])
+  @@map("categories")
+}
+
+model Expense {
+  id              String        @id @db.Uuid
+  orgId           String        @db.Uuid
+  ownerUserId     String        @db.Uuid
+  categoryId      String        @db.Uuid
+  reportId        String?       @db.Uuid
+  amountMinor     Int
+  currency        String        @db.Char(3)
+  amountBaseMinor Int
+  fxRate          Decimal       @db.Decimal(14, 6)
+  merchant        String
+  description     String?
+  expenseDate     DateTime      @db.Date
+  status          ExpenseStatus
+  submittedAt     DateTime?     @db.Timestamptz(3)
+  decidedAt       DateTime?     @db.Timestamptz(3)
+  decidedByUserId String?       @db.Uuid
+  decisionNote    String?
+  reimbursedAt    DateTime?     @db.Timestamptz(3)
+  source          ExpenseSource
+  importJobId     String?       @db.Uuid
+  externalRef     String?
+  createdAt       DateTime      @db.Timestamptz(3)
+  updatedAt       DateTime      @db.Timestamptz(3)
+  deletedAt       DateTime?     @db.Timestamptz(3)
+
+  org      Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  category Category     @relation(fields: [categoryId], references: [id])
+  receipt  Receipt?
+
+  @@unique([orgId, externalRef])
+  @@index([orgId, expenseDate(sort: Desc)])
+  @@index([orgId, status])
+  @@index([orgId, ownerUserId])
+  @@map("expenses")
+}
+
+model Receipt {
+  id               String                  @id @db.Uuid
+  expenseId        String                  @unique @db.Uuid
+  storageKey       String
+  fileName         String
+  mimeType         String
+  sizeBytes        Int
+  thumbnailKey     String?
+  uploadedAt       DateTime                @db.Timestamptz(3)
+  processingStatus ReceiptProcessingStatus
+  expense          Expense                 @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+
+  @@map("receipts")
+}
+
+model AuditEvent {
+  id         String    @id @db.Uuid
+  orgId      String    @db.Uuid
+  actorType  ActorType
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String
+  before     Json?
+  after      Json?
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime  @db.Timestamptz(3)
+
+  @@index([orgId, createdAt(sort: Desc)])
+  @@index([orgId, entityType, entityId])
+  @@map("audit_events")
+}

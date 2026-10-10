@@ -1,4 +1,4 @@
-/** Mailpit REST client (spec 03 §3.6). Implementations send SMTP to localhost:1025. */
+/** Mailpit REST client (spec 03 §3.6). Implementations send SMTP to localhost:1125. */
 export interface MailMessage {
   id: string;
   to: string[];
@@ -9,7 +9,7 @@ export interface MailMessage {
 export class MailCatcher {
   private readonly baseUrl: string;
 
-  constructor(baseUrl: string = process.env.MAILPIT_URL ?? "http://localhost:8025") {
+  constructor(baseUrl: string = process.env.MAILPIT_URL ?? "http://localhost:8125") {
     this.baseUrl = baseUrl;
   }
 

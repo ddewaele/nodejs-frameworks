@@ -1,0 +1,23 @@
+# Friction log (stack 2)
+
+One entry per time a doc, tool or error cost real effort. Feeds `BENCHMARK.md`.
+
+| # | What | Cost | Resolution |
+|---|---|---|---|
+| 1 | `create-nx-workspace` v23 `--preset=apps` produces a package-based "TypeScript solution" workspace (project references, `packages/*`), not the integrated `apps/` + `libs/` repo the stack doc assumes. It also writes `CLAUDE.md`, `AGENTS.md`, `opencode.json` that point at skills and an MCP server we do not use | ~10 min | Kept the new layout (it is the Nx default now), switched workspaces to `apps/* libs/** tools/*`, deleted the AI files |
+| 2 | `@nx/nest:app` defaults to webpack and Jest. Libs use Vitest as the stack requires; the API has `--unitTestRunner=none` for now | small | API test runner decided with the integration-test slice |
+| 3 | **Prisma 7 client inside the Nest webpack build.** Three separate failures in a row: (a) `Cannot get final name for export '$Enums'` from `export * as` in the generated client; (b) `PrismaClient is not a constructor` at runtime; (c) `webpack-node-externals` only externalises packages found in the *root* `node_modules`, so with pnpm `@prisma/client` and `pg` were bundled and broke | ~1 h | Root dependencies for `@prisma/client`, `@prisma/adapter-pg`, `pg`; `module: esnext` + `moduleResolution: bundler` in `apps/api/tsconfig.app.json` (with `nodenext` the lib files were emitted as CJS while the generated client uses `import.meta`); generator `importFileExtension = "ts"` so the seed also runs natively on Node 24 |
+| 4 | Prisma 7 no longer reads `.env` and needs `prisma.config.ts` with the datasource URL | 10 min | `process.loadEnvFile` in the config (Node 24) |
+| 5 | Port clashes with other local containers: Postgres 5432, Mailpit 1025/8025 already taken on this machine. Clearing "the" Mailpit in e2e setup would have deleted another project's mail | 10 min | Compose uses 5442, 1125/8125, 6389; `MAILPIT_URL` is configurable |
+| 6 | Nx 23 ships TypeScript 6.0 while the shared workspaces use 5.9 | none yet | Watch for it when sharing types |
+| 7 | Supabase Storage (stack doc) has no light local emulator: the Supabase CLI starts about ten containers | open | Decide in the upload slice: S3-compatible (MinIO) behind a storage port, record Supabase as a deployment-only difference |
+
+## Timings so far
+
+| Step | Time |
+|---|---|
+| `create-nx-workspace` | 12 s |
+| `nx add @nx/nest` + app generator | 20 s |
+| `nx add @nx/react` + app generator | 15 s |
+| Seed 15 000 expenses + 40 980 audit events + the rest | 7.6 s |
+| `nx run-many -t typecheck lint test build` (10 projects, cold cache) | 6.5 s |
