@@ -63,6 +63,7 @@ model User {
 
   identities  Identity[]
   memberships Membership[]
+  sessions    Session[]
 
   @@map("users")
 }
@@ -76,6 +77,18 @@ model Identity {
   @@id([provider, providerAccountId])
   @@index([userId])
   @@map("identities")
+}
+
+// Server-side BFF session: the browser holds only an opaque random id; we store its hash.
+model Session {
+  idHash    String   @id
+  userId    String   @db.Uuid
+  createdAt DateTime @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
 }
 
 model Organisation {

@@ -1,4 +1,10 @@
-import { Global, Inject, Injectable, Module, OnApplicationShutdown } from '@nestjs/common';
+import {
+  Global,
+  Inject,
+  Injectable,
+  Module,
+  OnApplicationShutdown,
+} from '@nestjs/common';
 import { createPrismaClient, type PrismaClient } from '@teamspend/infra-prisma';
 
 export const PRISMA = Symbol('PRISMA');
@@ -14,7 +20,10 @@ class PrismaShutdown implements OnApplicationShutdown {
 
 @Global()
 @Module({
-  providers: [{ provide: PRISMA, useFactory: () => createPrismaClient() }, PrismaShutdown],
+  providers: [
+    { provide: PRISMA, useFactory: () => createPrismaClient() },
+    PrismaShutdown,
+  ],
   exports: [PRISMA],
 })
 export class PrismaModule {}

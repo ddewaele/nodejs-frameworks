@@ -9,5 +9,10 @@
     "rootDir": "../..",
     "types": ["node"]
   },
-  "include": ["src"]
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../../libs/infra/prisma"
+    }
+  ]
 }

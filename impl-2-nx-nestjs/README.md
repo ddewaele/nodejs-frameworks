@@ -31,8 +31,9 @@ Module boundaries are enforced by `@nx/enforce-module-boundaries` with the depen
 - [x] Prisma schema + migration for the M1 tables
 - [x] Seed from the committed dataset, verified against `manifest.json` (about 7.6 s)
 - [x] `/healthz`, `/readyz` (503 when the database is down, recovers)
-- [ ] OIDC sign-in through `shared-fixtures/mocks/oidc` (BFF session cookie)
-- [ ] Tenant guard: org-scoped Prisma client extension + CASL `@Authorize()`
+- [x] OIDC sign-in through `shared-fixtures/mocks/oidc` (BFF session cookie, PKCE, nonce, JWKS-verified id_token; 7 integration tests)
+- [x] Tenant guard, data layer: `forOrg()` Prisma extension in `libs/infra/prisma/src/tenant.ts` (5 integration tests against the real DB)
+- [ ] Tenant guard, request layer: org-from-URL membership guard + CASL `@Authorize()`
 - [ ] Create org (default categories), invite, accept (Mailpit)
 - [ ] Receipt upload with signed URL (object storage choice open: see FRICTION.md)
 - [ ] Create expense, submit, approve; audit events

@@ -9,3 +9,10 @@ export function createPrismaClient(
   if (!connectionString) throw new Error('DATABASE_URL is not set');
   return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 }
+
+export * from './tenant.ts';
+
+/** Raw SQL is confined to this library. */
+export async function pingDatabase(prisma: PrismaClient): Promise<void> {
+  await prisma.$queryRaw`SELECT 1`;
+}

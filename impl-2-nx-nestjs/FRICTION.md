@@ -11,6 +11,11 @@ One entry per time a doc, tool or error cost real effort. Feeds `BENCHMARK.md`.
 | 5 | Port clashes with other local containers: Postgres 5432, Mailpit 1025/8025 already taken on this machine. Clearing "the" Mailpit in e2e setup would have deleted another project's mail | 10 min | Compose uses 5442, 1125/8125, 6389; `MAILPIT_URL` is configurable |
 | 6 | Nx 23 ships TypeScript 6.0 while the shared workspaces use 5.9 | none yet | Watch for it when sharing types |
 | 7 | Supabase Storage (stack doc) has no light local emulator: the Supabase CLI starts about ten containers | open | Decide in the upload slice: S3-compatible (MinIO) behind a storage port, record Supabase as a deployment-only difference |
+| 8 | Prisma 7 `migrate dev` no longer runs `generate`. The new `Session` model compiled to "property does not exist" until `pnpm db:generate` | 5 min | Documented; `db:migrate` should chain it |
+| 9 | The default shell Node here is 22.12; `engines` said `>=24` but nothing enforced it, so the mock (native TS) died with `ERR_UNKNOWN_FILE_EXTENSION` inside a spawned child | 15 min | `.npmrc` `engine-strict=true` in all three workspaces; tests run under Node 24 |
+| 10 | Vitest sets `process.env.BASE_URL='/'`, which the OIDC mock read as its public URL, so discovery returned relative endpoints | 20 min | Mock now reads `MOCK_BASE_URL`; the harness also passes `--base-url` |
+| 11 | Nest DI under Vitest needs `emitDecoratorMetadata`, which esbuild does not do; SWC parse errors on decorators until `legacyDecorator` + `decoratorMetadata` are set explicitly | 15 min | `unplugin-swc` with explicit jsc options in `apps/api/vitest.config.mts` |
+| 12 | Nx wants `nx sync` (project references) after every new cross-project import; adds noise to every slice | small | Run `nx sync`; consider `sync.applyChanges` |
 
 ## Timings so far
 
