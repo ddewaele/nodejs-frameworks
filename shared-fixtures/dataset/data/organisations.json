@@ -1,0 +1,5 @@
+[
+{"id":"0e41a895-0d55-5194-9f13-bd8745f5ee9a","key":"org:acme","name":"Acme Corp","slug":"acme","baseCurrency":"EUR","createdAt":"2025-06-02T08:00:00.000Z","deletedAt":null},
+{"id":"3ba9e789-5e1d-50cf-921b-804fe73602a9","key":"org:globex","name":"Globex Corporation","slug":"globex","baseCurrency":"USD","createdAt":"2025-06-16T09:30:00.000Z","deletedAt":null},
+{"id":"4149076b-d637-5403-ae9a-2efbacbba6b3","key":"org:initech","name":"Initech","slug":"initech","baseCurrency":"GBP","createdAt":"2025-07-01T10:15:00.000Z","deletedAt":null}
+]

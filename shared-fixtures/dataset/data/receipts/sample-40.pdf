@@ -1,0 +1,39 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 388 >>
+stream
+BT /F1 20 Tf 50 740 Td (Sample receipt 40) Tj ET
+BT /F1 12 Tf 50 700 Td (Item 1      62.86) Tj ET
+BT /F1 12 Tf 50 680 Td (Item 2      70.43) Tj ET
+BT /F1 12 Tf 50 660 Td (Item 3      45.80) Tj ET
+BT /F1 12 Tf 50 640 Td (Item 4      68.06) Tj ET
+BT /F1 12 Tf 50 620 Td (Item 5      51.87) Tj ET
+BT /F1 12 Tf 50 600 Td (Item 6      14.70) Tj ET
+BT /F1 14 Tf 50 460 Td (TOTAL   165.23) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000680 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+750
+%%EOF

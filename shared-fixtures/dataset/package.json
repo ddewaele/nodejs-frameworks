@@ -1,0 +1,15 @@
+{
+  "name": "@teamspend/dataset",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "node src/cli.ts generate",
+    "verify": "node src/cli.ts verify",
+    "receipts": "node src/receipts/generate.ts",
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  }
+}
