@@ -42,7 +42,7 @@ Generation is deterministic anyway (seeded PRNG, seed `20261010`), so regenerati
 | `memberships.json` | 29 | userId, orgId, role |
 | `invitations.json` | 6 | 2 pending, 2 expired, 1 accepted, 1 revoked |
 | `categories.json` | 30 | 10 per org (6 default + 4 custom), 1 archived per org |
-| `budgets.json` | 1 080 | per org × category × 12 months (archived category excluded) |
+| `budgets.json` | 324 | per org × 9 non-archived categories × 12 months (2025-11 … 2026-10, current month included) |
 | `expenses.json` | 15 000 | 5 000 per org, 14 months, all statuses, sources manual/import/api |
 | `receipts.json` | 4 500 | 30 % of expenses; references files in `receipts/` |
 | `receipts/` | 40 files | real JPEG, PNG, HEIC, PDF samples reused across receipts via `fileKey` |
@@ -51,8 +51,9 @@ Generation is deterministic anyway (seeded PRNG, seed `20261010`), so regenerati
 | `integrations.json` | 12 | per org: 1 Google Sheets, 1 Slack, 2 webhook (one healthy, one failing) |
 | `api-keys.json` | 6 | 2 per org: one full scope, one read-only; plaintext key in `api-keys.secrets.json` for tests |
 | `notifications.json` | 300 | mix of read/unread |
-| `audit-events.json` | ~20 000 | consistent with the expense histories above |
-| `manifest.json` | – | seed value, generator version, row counts, checksums of every file |
+| `audit-events.json` | 40 980 | one event per expense state transition (create, submit, decide, reimburse) plus org, membership, invitation, category, budget, integration, API key, report and import events; derived from the records, so consistent by construction |
+| `invitations.secrets.json` | 6 | plaintext invitation tokens for tests (stored hashed in `invitations.json`) |
+| `manifest.json` | – | seed value, generator version, row counts, checksums of every file and every receipt sample |
 
 ### 1.3 Stable identities
 
@@ -71,7 +72,7 @@ Generation is deterministic anyway (seeded PRNG, seed `20261010`), so regenerati
 
 ### 1.4 Distribution rules (for the generator, documented so numbers make sense)
 
-- Expense dates: uniform over the last 14 months relative to a **fixed "now"** of `2026-10-01T00:00:00Z`. Implementations must seed with the same fixed now; the dashboard "current month" is therefore October 2026.
+- Expense dates: uniform over the 14 months ending at a **fixed "now"** of `2026-10-20T12:00:00Z` (window start `2025-08-20`). Implementations must seed with the same fixed now; the dashboard "current month" is therefore October 2026, and it contains 20 days of expenses. (An earlier draft used 2026-10-01, which left the current month empty.)
 - Status mix per org: 15 % draft, 10 % submitted, 55 % approved, 10 % rejected, 10 % reimbursed.
 - Amounts: log-normal, median 42.00 in org currency, 2 % above 1 000.00, none above 10 000.00.
 - Currencies: 80 % org base currency, 20 % spread over EUR/USD/GBP/CHF/JPY (JPY tests zero-decimal currencies).
@@ -125,8 +126,9 @@ Replaces Google and GitHub in e2e and local dev for the stacks that own their au
 
 - Google-shaped: OIDC discovery, JWKS, authorization code + PKCE, `id_token` with `email`, `email_verified`, `name`, `picture`.
 - GitHub-shaped: OAuth2 authorization code, `/login/oauth/access_token`, `/user`, `/user/emails`.
-- Test users: the 25 dataset users plus `user:erin`; the login page is a form with a user dropdown and a "deny" button so consent-denied flows can be tested.
-- Config: `{ "denyNext": true }`, `{ "emailVerified": false }`, `{ "latencyMs": 3000 }`.
+- Test users: the 25 dataset users (which include `user:erin`) plus two users that are not in the dataset, `user:newcomer` and `user:unverified`, so first-sign-in and unverified-email flows can be tested; the login page is a form with a user dropdown and a "deny" button so consent-denied flows can be tested.
+- Config: `{ "denyNext": true }` (the next authorization is denied, one shot), `{ "emailVerified": false }`, `{ "latencyMs": 3000 }`.
+- The two providers share one port: `/google/*` (issuer `http://localhost:4400/google`) and `/github/*`. GitHub's `/user` returns `email: null`, like a private account, so clients have to call `/user/emails`.
 
 ### 3.2 Google Sheets (`mocks/google-sheets`)
 
@@ -146,6 +148,8 @@ Subset of Sheets API v4 plus the OAuth token endpoint:
 
 - Accepts `POST /hook/{name}` for any name; verifies the HMAC signature header when `POST /__inspect/config { "secret": "..." }` has been set and records whether it was valid.
 - Config per name: `{ "failTimes": 3, "status": 503 }`, `{ "timeoutMs": 35000 }`, `{ "redirectTo": "..." }`.
+- Signature scheme (this document defines it; FR-INT-03 only says "HMAC-SHA256 over body, timestamp header"): headers `X-TeamSpend-Timestamp: <unix seconds>` and `X-TeamSpend-Signature: sha256=<hex>`, where the HMAC input is `"<timestamp>.<raw body>"`.
+- Config shape: `{ "secret": "..." }` globally, or `{ "hook": "<name>", "failTimes": 3, "status": 503 }`, `{ "hook": "<name>", "timeoutMs": 35000 }`, `{ "hook": "<name>", "redirectTo": "..." }` per hook name.
 - This is how webhook retry and backoff (FR-INT-03) are asserted identically everywhere.
 
 ### 3.5 FX rates (`mocks/fx-rates`)
