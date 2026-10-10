@@ -1,0 +1,5 @@
+{
+  "root": true,
+  "extends": ["../shared-fixtures/biome.json"],
+  "files": { "includes": ["!**/node_modules", "!**/test-results", "!**/playwright-report"] }
+}

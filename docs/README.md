@@ -7,6 +7,7 @@ A reference application implemented five times on different TypeScript stacks, t
 | [01-functional-spec.md](01-functional-spec.md) | What every implementation must do. Technology agnostic. |
 | [02-evaluation-and-definition-of-done.md](02-evaluation-and-definition-of-done.md) | What "done" means beyond features (tests, docs, CI, ops) and the scoring matrix. |
 | [03-shared-fixtures-and-benchmark.md](03-shared-fixtures-and-benchmark.md) | The seed dataset, CSV fixtures, mock servers, shared e2e specs, and load/perf harness that every implementation is measured with. |
+| [04-milestone-1.md](04-milestone-1.md) | The vertical slice every stack reaches first, its contracts and the numbers to record. |
 | [stacks/README.md](stacks/README.md) | Constants shared by all stacks, the variables each stack changes, and why. |
 | [stacks/stack-1-react-router-vercel.md](stacks/stack-1-react-router-vercel.md) | React Router v7 framework mode, Drizzle, Neon, Better Auth, Inngest, Vercel |
 | [stacks/stack-2-nx-nestjs-react.md](stacks/stack-2-nx-nestjs-react.md) | Nx, NestJS, React/Vite, Prisma, Supabase Postgres, Auth0, BullMQ, Docker |

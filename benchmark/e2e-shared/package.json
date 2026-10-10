@@ -1,0 +1,18 @@
+{
+  "name": "@teamspend/e2e-shared",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./playwright": "./src/playwright.ts",
+    "./playwright.base": "./playwright.base.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "specs:list": "playwright test --list --config=list.config.ts"
+  },
+  "dependencies": {
+    "@playwright/test": "^1.55.0",
+    "@teamspend/dataset": "link:../../shared-fixtures/dataset"
+  }
+}
