@@ -31,6 +31,42 @@ The stacks are chosen so that **each one changes a few deliberate variables** wh
 | Local services | Docker Compose for the mail catcher, mock OAuth IdP, mock Google/Slack server, OTel collector | |
 | Documentation | Markdown, ADRs (MADR template), Storybook, C4 diagrams in Mermaid | |
 
+## Client side vs server side
+
+Every concern in the stack tables has a **Runs on** column. These are the terms.
+
+| Term | Meaning | Examples here |
+|---|---|---|
+| **Client** | Code that executes in the user's browser. It is downloaded, so it is public and **never trusted**: anything it decides can be bypassed | React components, TanStack Router and Query, React Hook Form, Tailwind, `i18next` messages, the generated API client, Sentry browser SDK |
+| **Server** | Code that executes on infrastructure we control or rent: a container (NestJS), a function (Lambda, Vercel), a Worker (Cloudflare) or a vendor backend that runs our functions (Convex). Holds secrets, talks to the database, and is the only place that enforces rules | NestJS controllers, Hono apps, React Router loaders and actions, Convex queries and mutations, queue consumers |
+| **Both** | The same code or the same feature is split across the boundary, or runs on each side in turn | SSR then hydration; Zod schemas validating in the form *and* again on the API; a signed URL issued by the server and used by the browser |
+| **Service** | A managed system we configure but whose code we do not write | Neon, Supabase Postgres, D1, Aurora, Convex storage, Cognito, Clerk |
+| **Build/Ops** | Runs on a developer machine or in CI; nothing of it ships to users | Turborepo, Nx, Vitest, Playwright, deployment, IaC |
+
+Rules that hold in all five stacks:
+
+1. **The server is the only authority.** Authentication, authorization, tenant isolation, validation and money arithmetic are enforced server-side. Client-side checks (disabled buttons, hidden menu items, form validation) exist for usability only.
+2. **Shared Zod schemas are two checks, not one.** The same schema runs in the browser for fast feedback and on the server for safety. Sharing code is what we score; trusting the client's run is never allowed.
+3. **Secrets, tokens and database credentials never reach the browser.** Sessions are HttpOnly cookies; the browser holds no access tokens.
+4. **Files go browser to object storage directly** with a short-lived signed URL issued by the server; the server never proxies the bytes.
+
+### Where each layer runs, per stack
+
+| Layer | 1 React Router / Vercel | 2 Nx / NestJS | 3 Cloudflare | 4 TanStack Start / Convex | 5 AWS / SST |
+|---|---|---|---|---|---|
+| First paint | **Server** renders HTML (SSR, streaming) | **Client**: empty shell, then JS | **Client**: static SPA | **Server** renders HTML (SSR) | **Client**: static SPA |
+| UI components, routing | **Both** (SSR + hydration) | **Client** | **Client** | **Both** (SSR + hydration) | **Client** |
+| Reading data | **Server** loaders; client revalidates | **Client** calls REST via TanStack Query | **Client** calls Hono RPC | **Client** subscribes to Convex queries (preloaded on the server) | **Client** calls REST via ts-rest |
+| Writing data | **Server** actions (form posts) | **Server** REST endpoints | **Server** Hono routes | **Server** Convex mutations | **Server** Hono on Lambda |
+| Business logic and authorization | **Server** (loaders, actions, `withOrg`) | **Server** (Nest services, guards) | **Server** (Worker) | **Server** (Convex functions) | **Server** (Lambda) |
+| Session / auth | **Server** (cookie, Better Auth) | **Server** (BFF cookie, Auth0) | **Server** (cookie, Better Auth) | **Both**: Clerk UI in browser, Convex checks JWT | **Both**: Cognito hosted UI, BFF Lambda sets cookie |
+| Typed API contract | None needed: route types are shared in one codebase | Generated client from OpenAPI | Hono RPC types | Generated Convex client | ts-rest contract |
+| Real-time | **Both** (Inngest realtime or polling) | **Both** (Socket.IO) | **Both** (Durable Object WebSocket) | **Both** (built-in reactive queries) | **Both** (API Gateway WebSocket) |
+| Background jobs | **Server** (Inngest) | **Server** (BullMQ worker) | **Server** (Queues, Workflows) | **Server** (scheduled functions) | **Server** (SQS, Step Functions) |
+| Server-only code in the web repo | Loaders, actions, resource routes | None: `apps/api` is separate | None: Worker is separate | Server functions (SSR, OAuth redirects) | None: Lambda is separate |
+
+The first two rows are the main contrast. Stacks 1 and 4 render on the server, so the boundary runs *through* the web app and a file can end up on the wrong side. Stacks 2, 3 and 5 keep a hard network boundary between a pure-client SPA and a separate API, so the boundary is a process, not a convention. Record how often that bites in each stack.
+
 ## Variables per stack
 
 | # | Stack | Web framework | API style | Monorepo tool | Auth | ORM / data access | Serverless database | Jobs & scheduling | File storage | Real-time | Hosting |
