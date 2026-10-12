@@ -27,7 +27,7 @@ Wall-clock hours are **not recorded**: the work was done with an AI assistant in
 | Typecheck + lint, all projects | 7.3 s |
 | Dev server start | web (Vite): 0.8 s to first response; API (built bundle, `node dist/main.js`): 0.5 s to `/readyz` |
 | Unit + component tests (6 libs, web) | 2.8 s |
-| Integration tests (API, Prisma tenant scope, storage), real Postgres, S3 emulator, OIDC mock | 5.3 s, 39 + 5 + 5 tests |
+| Integration tests (API, Prisma tenant scope, storage), real Postgres, S3 emulator, OIDC mock | 5.3 s: 39 API, 7 Prisma, 5 storage tests |
 | End-to-end (shared specs, 11 tests, one worker) | 36 s, plus about 12 s global setup (re-seed) |
 | Seed: 15 000 expenses, 40 980 audit events, 4 500 receipt rows and files | 11.9 s |
 | Production bundle, expense-create route, gzipped JS | about 159 kB (entry 74, router 24, React runtime chunk 23, session/query 21, zod 12, route 2); budget is 250 kB |
@@ -45,7 +45,7 @@ No controller, no DTO class, no OpenAPI file and no generated client changed, be
 
 ## Friction
 
-See [FRICTION.md](FRICTION.md): 20 entries, 6 over 30 minutes.
+See [FRICTION.md](FRICTION.md): 24 entries. One cost about an hour (Prisma 7 in the Nest webpack build, #3); one about 30 minutes (two Playwright copies, #16); the rest were 5 to 20 minutes.
 
 ## Findings so far
 

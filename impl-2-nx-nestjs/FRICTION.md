@@ -29,7 +29,6 @@ One entry per time a doc, tool or error cost real effort. Feeds `BENCHMARK.md`.
 | 23 | Users are global, so names cannot be read through the tenant client | 15 min | Look them up through this org's memberships, which are scoped |
 | 24 | The seeded "now" (2026-10-20) is later than the machine clock; a time-sorted approvals queue buries rows created during tests | 20 min | Queue supports a `?expense=<id>` deep link (a legitimate notification link); the adapter uses it |
 
-
 ## Timings so far
 
 | Step | Time |
