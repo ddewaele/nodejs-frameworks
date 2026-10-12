@@ -74,6 +74,7 @@ describe.runIf(process.env.DATABASE_URL)(
         categoryId: await categoryId(b, slug, 'Meals'),
         merchant: `API Bistro ${crypto.randomUUID().slice(0, 6)}`,
         description: 'Client lunch',
+        reference: 'PO-1042',
         ...overrides,
       });
       return res;
@@ -112,6 +113,7 @@ describe.runIf(process.env.DATABASE_URL)(
           date: '2026-10-15',
           category: { name: 'Meals' },
           description: 'Client lunch',
+          reference: 'PO-1042',
           owner: { email: 'carol@example.test' },
           receipt: null,
           decision: null,

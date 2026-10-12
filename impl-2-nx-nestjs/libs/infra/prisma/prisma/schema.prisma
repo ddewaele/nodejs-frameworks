@@ -163,6 +163,7 @@ model Expense {
   fxRate          Decimal       @db.Decimal(14, 6)
   merchant        String
   description     String?
+  reference       String?
   expenseDate     DateTime      @db.Date
   status          ExpenseStatus
   submittedAt     DateTime?     @db.Timestamptz(3)

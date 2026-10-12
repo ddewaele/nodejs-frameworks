@@ -274,6 +274,9 @@ importers:
       '@tanstack/react-router':
         specifier: ^1.170.42
         version: 1.170.42(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@teamspend/domain-expenses':
+        specifier: workspace:^
+        version: link:../../libs/domain/expenses
       '@teamspend/shared-contracts':
         specifier: workspace:^
         version: link:../../libs/shared/contracts

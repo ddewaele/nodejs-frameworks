@@ -24,6 +24,11 @@ One entry per time a doc, tool or error cost real effort. Feeds `BENCHMARK.md`.
 | 18 | Nx `sync` check fails any non-interactive task (Playwright `webServer`, CI) when a project reference is stale | 10 min | `--skip-sync` on the e2e server commands; `nx sync` after adding imports |
 | 19 | shadcn/ui: the CLI assumes a single-app layout (`components.json`, `@/` aliases). In an Nx monorepo I copied the primitives by hand (Button, Input, Select, Card, Alert) onto Tailwind tokens | 15 min | Revisit when the shared `ui` lib is extracted |
 | 20 | `process.env.BASE_URL` collision, see 10; Vite proxy fixes the cookie / redirect_uri problem for free: the browser only sees `localhost:4200` | none | n/a |
+| 21 | AWS SDK v3 adds CRC32 checksum headers to every upload by default; a browser PUT to a presigned URL cannot compute them and S3-compatible stores reject them | 10 min | `requestChecksumCalculation: 'WHEN_REQUIRED'` on the S3 client |
+| 22 | Prisma client extensions cannot make `orgId` optional in create types, so tenant-stamped creates need `as never` (3 places) | small | Commented at each site; revisit with a typed helper |
+| 23 | Users are global, so names cannot be read through the tenant client | 15 min | Look them up through this org's memberships, which are scoped |
+| 24 | The seeded "now" (2026-10-20) is later than the machine clock; a time-sorted approvals queue buries rows created during tests | 20 min | Queue supports a `?expense=<id>` deep link (a legitimate notification link); the adapter uses it |
+
 
 ## Timings so far
 

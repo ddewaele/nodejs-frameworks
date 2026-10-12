@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import type {
   Adapter,
   ApprovalQueue,
+  ExpenseDetails,
   ExpensePage,
   ExpenseRef,
   MemberRow,
@@ -85,16 +86,189 @@ class Org implements OrgScope {
       );
   }
 
-  createExpense(_input: NewExpense): Promise<ExpenseRef> {
-    throw new Error('createExpense: not implemented yet');
+  async createExpense(input: NewExpense): Promise<ExpenseRef> {
+    await this.page.goto(this.url('/expenses/new'));
+    const form = byId(this.page, 'expense-form');
+    await form.getByLabel('Amount').fill(input.amount);
+    const shownCurrency = await form.getByLabel('Currency').inputValue();
+    if (shownCurrency !== input.currency) {
+      throw new Error(
+        `The form is fixed to ${shownCurrency}, the test asked for ${input.currency}`,
+      );
+    }
+    await form.getByLabel('Date').fill(input.date);
+    await form.getByLabel('Category').selectOption({ label: input.category });
+    await form.getByLabel('Merchant').fill(input.merchant);
+    if (input.description)
+      await form.getByLabel('Description').fill(input.description);
+    if (input.receiptPath)
+      await form.getByLabel('Receipt').setInputFiles(input.receiptPath);
+    await byId(this.page, 'create-expense').click();
+
+    const created = this.page
+      .waitForURL(EXPENSE_URL)
+      .then(() => 'created' as const);
+    const failed = byId(this.page, 'expense-error')
+      .waitFor()
+      .then(() => 'failed' as const);
+    if ((await Promise.race([created, failed])) === 'failed') {
+      throw new Error(
+        `Creating the expense failed: ${await byId(this.page, 'expense-error').innerText()}`,
+      );
+    }
+    return { id: expenseIdFromUrl(this.page.url()) };
   }
 
-  expense(_ref: ExpenseRef): ExpensePage {
-    throw new Error('expense: not implemented yet');
+  expense(ref: ExpenseRef): ExpensePage {
+    return new Expense(this.page, this.slug, ref.id);
   }
 
   approvalQueue(): ApprovalQueue {
-    throw new Error('approvalQueue: not implemented yet');
+    return new Queue(this.page, this.slug);
+  }
+}
+
+const EXPENSE_URL = /\/o\/[^/]+\/expenses\/[0-9a-f-]{36}\/?$/;
+const expenseIdFromUrl = (url: string): string => {
+  const id = new URL(url).pathname.match(/\/expenses\/([0-9a-f-]{36})/)?.[1];
+  if (!id) throw new Error(`Not an expense url: ${url}`);
+  return id;
+};
+
+class Expense implements ExpensePage {
+  constructor(
+    private readonly page: Page,
+    private readonly slug: string,
+    private readonly id: string,
+  ) {}
+
+  async open(): Promise<void> {
+    await this.page.goto(`/o/${this.slug}/expenses/${this.id}`);
+  }
+
+  async read(): Promise<ExpenseDetails | null> {
+    if (
+      (await firstVisible(this.page, [
+        'expense-details',
+        'not-found',
+        'sign-in',
+      ])) !== 'expense-details'
+    )
+      return null;
+    const root = byId(this.page, 'expense-details');
+    const text = async (id: string) =>
+      (await byId(root, id).innerText()).trim();
+    const amount = byId(root, 'expense-amount');
+    const receipt = byId(root, 'expense-receipt');
+    const decision = byId(root, 'expense-decision');
+    const hasDescription =
+      (await byId(root, 'expense-description').getAttribute('data-empty')) ===
+      null;
+    return {
+      status: (await byId(root, 'expense-status').getAttribute(
+        'data-status',
+      )) as ExpenseDetails['status'],
+      amountMinor: Number(await amount.getAttribute('data-amount-minor')),
+      currency: (await amount.getAttribute('data-currency')) ?? '',
+      date: await text('expense-date'),
+      category: await text('expense-category'),
+      merchant: await text('expense-merchant'),
+      description: hasDescription ? await text('expense-description') : null,
+      ownerEmail: await text('expense-owner'),
+      receipt:
+        (await receipt.count()) === 0
+          ? null
+          : {
+              fileName: (await receipt.getAttribute('data-file-name')) ?? '',
+              mimeType: (await receipt.getAttribute('data-mime-type')) ?? '',
+            },
+      decision:
+        (await decision.count()) === 0
+          ? null
+          : {
+              byEmail: (await decision.getAttribute('data-by-email')) ?? '',
+              note: await decision.getAttribute('data-note'),
+            },
+    };
+  }
+
+  async submit(): Promise<void> {
+    await byId(this.page, 'submit-expense').click();
+    await this.page
+      .locator('[data-testid="expense-status"][data-status="submitted"]')
+      .waitFor();
+  }
+
+  async downloadReceipt(): Promise<Buffer> {
+    const href = await byId(this.page, 'receipt-download').getAttribute('href');
+    if (!href) throw new Error('This expense has no receipt link');
+    // The same URL the browser follows: the API answers with a redirect to a short-lived signed URL.
+    const res = await this.page
+      .context()
+      .request.get(new URL(href, this.page.url()).toString());
+    if (!res.ok())
+      throw new Error(`Receipt download failed with ${res.status()}`);
+    return Buffer.from(await res.body());
+  }
+}
+
+/**
+ * The seeded queue holds 500 rows per org, so rows are looked up through the deep link
+ * `?expense=<id>` that the page supports for notifications, not by scrolling a list.
+ */
+class Queue implements ApprovalQueue {
+  constructor(
+    private readonly page: Page,
+    private readonly slug: string,
+  ) {}
+
+  private async open(ref?: ExpenseRef): Promise<boolean> {
+    await this.page.goto(
+      `/o/${this.slug}/approvals${ref ? `?expense=${ref.id}` : ''}`,
+    );
+    return (
+      (await firstVisible(this.page, [
+        'approvals-page',
+        'approvals-unavailable',
+        'not-found',
+        'sign-in',
+      ])) === 'approvals-page'
+    );
+  }
+
+  private row(ref: ExpenseRef) {
+    return this.page.locator(
+      `[data-testid="approval-row"][data-expense-id="${ref.id}"]`,
+    );
+  }
+
+  isAvailable(): Promise<boolean> {
+    return this.open();
+  }
+
+  async contains(ref: ExpenseRef): Promise<boolean> {
+    return (await this.open(ref)) && (await this.row(ref).count()) > 0;
+  }
+
+  async canDecide(ref: ExpenseRef): Promise<boolean> {
+    if (!(await this.open(ref))) return false;
+    const approve = byId(this.row(ref), 'approve-expense');
+    return (await approve.count()) > 0 && (await approve.isEnabled());
+  }
+
+  async approve(ref: ExpenseRef): Promise<void> {
+    await this.open(ref);
+    await byId(this.row(ref), 'approve-expense').click();
+    await this.row(ref).waitFor({ state: 'detached' });
+  }
+
+  async reject(ref: ExpenseRef, note: string): Promise<void> {
+    await this.open(ref);
+    const row = this.row(ref);
+    await byId(row, 'reject-expense').click();
+    await byId(row, 'reject-note').fill(note);
+    await byId(row, 'confirm-reject').click();
+    await row.waitFor({ state: 'detached' });
   }
 }
 

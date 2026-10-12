@@ -12,6 +12,7 @@ export interface ExpenseRecord {
   expenseDate: Date;
   merchant: string;
   description: string | null;
+  reference: string | null;
   status: ExpenseStatus;
   submittedAt: Date | null;
   decidedAt: Date | null;
@@ -60,6 +61,7 @@ export function toDetails(
     },
     merchant: e.merchant,
     description: e.description,
+    reference: e.reference,
     owner: {
       id: e.ownerUserId,
       email: owner.email,

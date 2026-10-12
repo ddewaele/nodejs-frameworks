@@ -14,6 +14,9 @@ import { Route as InvitationsTokenRouteImport } from './routes/invitations.$toke
 import { Route as OSlugRouteImport } from './routes/o.$slug'
 import { Route as OrgsNewRouteImport } from './routes/orgs.new'
 import { Route as OSlugIndexRouteImport } from './routes/o.$slug.index'
+import { Route as OSlugApprovalsRouteImport } from './routes/o.$slug.approvals'
+import { Route as OSlugExpensesIdRouteImport } from './routes/o.$slug.expenses.$id'
+import { Route as OSlugExpensesNewRouteImport } from './routes/o.$slug.expenses.new'
 import { Route as OSlugSettingsMembersRouteImport } from './routes/o.$slug.settings.members'
 
 const IndexRoute = IndexRouteImport.update({
@@ -41,6 +44,21 @@ const OSlugIndexRoute = OSlugIndexRouteImport.update({
   path: '/',
   getParentRoute: () => OSlugRoute,
 } as any)
+const OSlugApprovalsRoute = OSlugApprovalsRouteImport.update({
+  id: '/approvals',
+  path: '/approvals',
+  getParentRoute: () => OSlugRoute,
+} as any)
+const OSlugExpensesIdRoute = OSlugExpensesIdRouteImport.update({
+  id: '/expenses/$id',
+  path: '/expenses/$id',
+  getParentRoute: () => OSlugRoute,
+} as any)
+const OSlugExpensesNewRoute = OSlugExpensesNewRouteImport.update({
+  id: '/expenses/new',
+  path: '/expenses/new',
+  getParentRoute: () => OSlugRoute,
+} as any)
 const OSlugSettingsMembersRoute = OSlugSettingsMembersRouteImport.update({
   id: '/settings/members',
   path: '/settings/members',
@@ -52,14 +70,20 @@ export interface FileRoutesByFullPath {
   '/invitations/$token': typeof InvitationsTokenRoute
   '/o/$slug': typeof OSlugRouteWithChildren
   '/orgs/new': typeof OrgsNewRoute
+  '/o/$slug/approvals': typeof OSlugApprovalsRoute
   '/o/$slug/': typeof OSlugIndexRoute
+  '/o/$slug/expenses/$id': typeof OSlugExpensesIdRoute
+  '/o/$slug/expenses/new': typeof OSlugExpensesNewRoute
   '/o/$slug/settings/members': typeof OSlugSettingsMembersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/invitations/$token': typeof InvitationsTokenRoute
   '/orgs/new': typeof OrgsNewRoute
+  '/o/$slug/approvals': typeof OSlugApprovalsRoute
   '/o/$slug': typeof OSlugIndexRoute
+  '/o/$slug/expenses/$id': typeof OSlugExpensesIdRoute
+  '/o/$slug/expenses/new': typeof OSlugExpensesNewRoute
   '/o/$slug/settings/members': typeof OSlugSettingsMembersRoute
 }
 export interface FileRoutesById {
@@ -68,7 +92,10 @@ export interface FileRoutesById {
   '/invitations/$token': typeof InvitationsTokenRoute
   '/o/$slug': typeof OSlugRouteWithChildren
   '/orgs/new': typeof OrgsNewRoute
+  '/o/$slug/approvals': typeof OSlugApprovalsRoute
   '/o/$slug/': typeof OSlugIndexRoute
+  '/o/$slug/expenses/$id': typeof OSlugExpensesIdRoute
+  '/o/$slug/expenses/new': typeof OSlugExpensesNewRoute
   '/o/$slug/settings/members': typeof OSlugSettingsMembersRoute
 }
 export interface FileRouteTypes {
@@ -78,14 +105,20 @@ export interface FileRouteTypes {
     | '/invitations/$token'
     | '/o/$slug'
     | '/orgs/new'
+    | '/o/$slug/approvals'
     | '/o/$slug/'
+    | '/o/$slug/expenses/$id'
+    | '/o/$slug/expenses/new'
     | '/o/$slug/settings/members'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/invitations/$token'
     | '/orgs/new'
+    | '/o/$slug/approvals'
     | '/o/$slug'
+    | '/o/$slug/expenses/$id'
+    | '/o/$slug/expenses/new'
     | '/o/$slug/settings/members'
   id:
     | '__root__'
@@ -93,7 +126,10 @@ export interface FileRouteTypes {
     | '/invitations/$token'
     | '/o/$slug'
     | '/orgs/new'
+    | '/o/$slug/approvals'
     | '/o/$slug/'
+    | '/o/$slug/expenses/$id'
+    | '/o/$slug/expenses/new'
     | '/o/$slug/settings/members'
   fileRoutesById: FileRoutesById
 }
@@ -141,6 +177,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OSlugIndexRouteImport
       parentRoute: typeof OSlugRoute
     }
+    '/o/$slug/approvals': {
+      id: '/o/$slug/approvals'
+      path: '/approvals'
+      fullPath: '/o/$slug/approvals'
+      preLoaderRoute: typeof OSlugApprovalsRouteImport
+      parentRoute: typeof OSlugRoute
+    }
+    '/o/$slug/expenses/$id': {
+      id: '/o/$slug/expenses/$id'
+      path: '/expenses/$id'
+      fullPath: '/o/$slug/expenses/$id'
+      preLoaderRoute: typeof OSlugExpensesIdRouteImport
+      parentRoute: typeof OSlugRoute
+    }
+    '/o/$slug/expenses/new': {
+      id: '/o/$slug/expenses/new'
+      path: '/expenses/new'
+      fullPath: '/o/$slug/expenses/new'
+      preLoaderRoute: typeof OSlugExpensesNewRouteImport
+      parentRoute: typeof OSlugRoute
+    }
     '/o/$slug/settings/members': {
       id: '/o/$slug/settings/members'
       path: '/settings/members'
@@ -152,12 +209,18 @@ declare module '@tanstack/react-router' {
 }
 
 interface OSlugRouteChildren {
+  OSlugApprovalsRoute: typeof OSlugApprovalsRoute
   OSlugIndexRoute: typeof OSlugIndexRoute
+  OSlugExpensesIdRoute: typeof OSlugExpensesIdRoute
+  OSlugExpensesNewRoute: typeof OSlugExpensesNewRoute
   OSlugSettingsMembersRoute: typeof OSlugSettingsMembersRoute
 }
 
 const OSlugRouteChildren: OSlugRouteChildren = {
+  OSlugApprovalsRoute: OSlugApprovalsRoute,
   OSlugIndexRoute: OSlugIndexRoute,
+  OSlugExpensesIdRoute: OSlugExpensesIdRoute,
+  OSlugExpensesNewRoute: OSlugExpensesNewRoute,
   OSlugSettingsMembersRoute: OSlugSettingsMembersRoute,
 }
 

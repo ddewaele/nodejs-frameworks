@@ -80,6 +80,12 @@ export const createExpenseInput = z.object({
     .refine(isRealDate, 'Enter a real date'),
   categoryId: z.uuid('Choose a category'),
   merchant: z.string().trim().min(1, 'Enter the merchant').max(120),
+  reference: z
+    .string()
+    .trim()
+    .max(60)
+    .optional()
+    .transform((v) => v || undefined),
   description: z
     .string()
     .trim()
@@ -88,6 +94,8 @@ export const createExpenseInput = z.object({
     .transform((v) => v || undefined),
 });
 export type CreateExpenseInput = z.infer<typeof createExpenseInput>;
+/** What the form holds before validation turns it into a `CreateExpenseInput`. */
+export type CreateExpenseFormValues = z.input<typeof createExpenseInput>;
 
 export const receiptUploadInput = z.object({
   fileName: z.string().trim().min(1).max(200),
@@ -128,6 +136,7 @@ export interface ExpenseDetails {
   category: CategoryRow;
   merchant: string;
   description: string | null;
+  reference: string | null;
   owner: { id: string; email: string; displayName: string };
   receipt: {
     id: string;

@@ -13,7 +13,9 @@
     "lint": "nx run-many -t lint",
     "test": "nx run-many -t test",
     "build": "nx run-many -t build",
-    "check": "nx run-many -t typecheck lint test build"
+    "check": "nx run-many -t typecheck lint test build",
+    "e2e": "pnpm --filter @teamspend/web-e2e e2e",
+    "m1": "pnpm infra:up && pnpm db:deploy && pnpm db:generate && pnpm seed && pnpm check && pnpm e2e"
   },
   "private": true,
   "devDependencies": {

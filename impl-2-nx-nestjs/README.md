@@ -35,10 +35,10 @@ Module boundaries are enforced by `@nx/enforce-module-boundaries` with the depen
 - [x] Tenant guard, data layer: `forOrg()` Prisma extension in `libs/infra/prisma/src/tenant.ts` (5 integration tests against the real DB)
 - [x] Tenant guard, request layer: `TenantGuard` (org from URL, 404 for no access) + CASL `@Authorize()` default-deny, role matrix unit-tested in `domain-organisations`
 - [x] Create org (default categories), invite, accept (Mailpit); 12 API integration tests incl. real email
-- [ ] Receipt upload with signed URL (object storage choice open: see FRICTION.md)
-- [ ] Create expense, submit, approve; audit events
+- [x] Receipt upload: presigned PUT straight to S3-compatible storage (S3Proxy locally), magic-byte check, signed download
+- [x] Create expense, submit, approve, reject; audit events; approvals queue
 - [x] Web UI part 1 (sign-in, orgs, members, invitations) and `apps/web-e2e/adapter.ts`: shared spec 01 passes (2 tests)
-- [ ] Web UI part 2 (expenses, receipt, approvals): shared specs 02, 03, 04
+- [x] Web UI part 2 (expenses, receipt, approvals): shared specs 02, 03, 04 pass (11 of 11)
 - [x] API-layer tenant isolation test (`orgs.e2e.spec.ts`)
 - [ ] Testcontainers for integration tests (today they use the compose Postgres)
 

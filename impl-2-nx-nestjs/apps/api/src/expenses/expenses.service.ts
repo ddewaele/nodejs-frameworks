@@ -106,6 +106,7 @@ export class ExpensesService {
           fxRate: 1,
           merchant: input.merchant,
           description: input.description ?? null,
+          reference: input.reference ?? null,
           expenseDate: new Date(`${input.date}T00:00:00Z`),
           status: 'draft',
           source: 'manual',

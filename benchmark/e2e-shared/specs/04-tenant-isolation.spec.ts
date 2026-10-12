@@ -25,7 +25,9 @@ test("an org-scoped url cannot be used to read another org's expense by id", asy
   session,
 }) => {
   const dave = await session.signedInAs("user:dave"); // member of all three orgs
-  expect(await dave.org("globex").expense(globexExpense).read()).not.toBeNull();
+  const rightOrg = dave.org("globex").expense(globexExpense);
+  await rightOrg.open();
+  expect(await rightOrg.read()).not.toBeNull();
 
   const wrongOrg = dave.org("acme").expense(globexExpense);
   await wrongOrg.open();
