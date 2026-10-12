@@ -37,7 +37,8 @@ Module boundaries are enforced by `@nx/enforce-module-boundaries` with the depen
 - [x] Create org (default categories), invite, accept (Mailpit); 12 API integration tests incl. real email
 - [ ] Receipt upload with signed URL (object storage choice open: see FRICTION.md)
 - [ ] Create expense, submit, approve; audit events
-- [ ] Web UI, `e2e/adapter.ts`, the four shared Playwright specs
+- [x] Web UI part 1 (sign-in, orgs, members, invitations) and `apps/web-e2e/adapter.ts`: shared spec 01 passes (2 tests)
+- [ ] Web UI part 2 (expenses, receipt, approvals): shared specs 02, 03, 04
 - [x] API-layer tenant isolation test (`orgs.e2e.spec.ts`)
 - [ ] Testcontainers for integration tests (today they use the compose Postgres)
 

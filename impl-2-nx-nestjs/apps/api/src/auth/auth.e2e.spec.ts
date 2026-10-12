@@ -74,6 +74,34 @@ describe.runIf(process.env.DATABASE_URL)('OIDC sign-in (BFF session)', () => {
     ).toBe(me.id);
   });
 
+  it('returns to a same-site path after sign-in, and never to another site', async () => {
+    const goto = async (returnTo: string) => {
+      const b = browser();
+      const login = await b.request(
+        `/api/auth/google/login?returnTo=${encodeURIComponent(returnTo)}`,
+      );
+      const authorize = new URL(login.headers.get('location') ?? '');
+      const form = new URLSearchParams(authorize.searchParams);
+      form.set('user', 'user:carol');
+      form.set('decision', 'approve');
+      const posted = await fetch(`${mock.url}/google/authorize`, {
+        method: 'POST',
+        redirect: 'manual',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: form,
+      });
+      const back = new URL(posted.headers.get('location') ?? '');
+      const done = await b.request(`${back.pathname}${back.search}`);
+      return done.headers.get('location');
+    };
+    expect(await goto('/invitations/abc')).toBe(
+      'http://localhost:4200/invitations/abc',
+    );
+    expect(await goto('//evil.test')).toBe('http://localhost:4200/');
+    expect(await goto('https://evil.test')).toBe('http://localhost:4200/');
+    expect(await goto('/\\evil.test')).toBe('http://localhost:4200/');
+  });
+
   it('is idempotent: signing in twice does not create a second user', async () => {
     const first = browser();
     const second = browser();

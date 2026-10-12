@@ -19,16 +19,18 @@ export class MailCatcher {
   }
 
   async messagesTo(email: string): Promise<MailMessage[]> {
-    const list = await (
+    const list = (await (
       await fetch(`${this.baseUrl}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)
-    ).json();
+    ).json()) as { messages?: unknown[] };
     const out: MailMessage[] = [];
     for (const m of (list.messages ?? []) as {
       ID: string;
       Subject: string;
       To: { Address: string }[];
     }[]) {
-      const full = await (await fetch(`${this.baseUrl}/api/v1/message/${m.ID}`)).json();
+      const full = (await (await fetch(`${this.baseUrl}/api/v1/message/${m.ID}`)).json()) as {
+        Text?: string;
+      };
       out.push({
         id: m.ID,
         subject: m.Subject,

@@ -23,6 +23,15 @@ export interface FlowState {
   state: string;
   nonce: string;
   verifier: string;
+  /** Where to send the browser after sign-in, e.g. an invitation link. Always a same-site path. */
+  returnTo?: string;
+}
+
+/** Only same-site absolute paths: `/x` is fine, `//evil.test`, `/\\evil.test` and `https://...` are not. */
+export function safeReturnTo(value: unknown): string | undefined {
+  return typeof value === 'string' && /^\/(?![/\\])[^\s\\]*$/.test(value)
+    ? value
+    : undefined;
 }
 
 export type SignInFailure =
@@ -55,13 +64,14 @@ export class AuthService {
   }
 
   /** Builds the authorize URL and the signed state cookie value for the browser. */
-  async begin(): Promise<{ url: string; flowCookie: string }> {
+  async begin(returnTo?: string): Promise<{ url: string; flowCookie: string }> {
     const d = await this.discover();
     const { verifier, challenge } = createPkce();
     const flow: FlowState = {
       state: randomToken(),
       nonce: randomToken(),
       verifier,
+      returnTo: safeReturnTo(returnTo),
     };
     const url = new URL(d.authorization_endpoint);
     url.search = new URLSearchParams({
@@ -84,7 +94,9 @@ export class AuthService {
   async complete(
     query: { code?: string; state?: string; error?: string },
     flowCookie: string | undefined,
-  ): Promise<{ sessionToken: string } | { failure: SignInFailure }> {
+  ): Promise<
+    { sessionToken: string; returnTo: string } | { failure: SignInFailure }
+  > {
     if (query.error)
       return { failure: query.error === 'access_denied' ? 'denied' : 'failed' };
     try {
@@ -121,7 +133,10 @@ export class AuthService {
       if ('rejected' in profile) return { failure: profile.rejected };
       const userId = await this.findOrCreateUser(profile);
       if (!userId) return { failure: 'email_in_use' };
-      return { sessionToken: await this.startSession(userId) };
+      return {
+        sessionToken: await this.startSession(userId),
+        returnTo: safeReturnTo(flow.returnTo) ?? '/',
+      };
     } catch {
       return { failure: 'failed' };
     }

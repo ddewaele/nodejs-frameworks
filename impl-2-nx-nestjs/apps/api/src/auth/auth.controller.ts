@@ -22,8 +22,11 @@ export class AuthController {
 
   @Public()
   @Get('google/login')
-  async login(@Res() res: Response): Promise<void> {
-    const { url, flowCookie } = await this.auth.begin();
+  async login(
+    @Query('returnTo') returnTo: string | undefined,
+    @Res() res: Response,
+  ): Promise<void> {
+    const { url, flowCookie } = await this.auth.begin(returnTo);
     setCookie(res, FLOW_COOKIE, flowCookie, 600_000);
     res.redirect(url);
   }
@@ -45,7 +48,7 @@ export class AuthController {
       return;
     }
     setCookie(res, SESSION_COOKIE, result.sessionToken, SESSION_TTL_MS);
-    res.redirect(`${config.appBaseUrl}/`);
+    res.redirect(`${config.appBaseUrl}${result.returnTo}`);
   }
 
   @Public()

@@ -1,0 +1,20 @@
+{
+  "name": "@teamspend/web-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "nx": {
+    "name": "web-e2e",
+    "tags": [
+      "scope:app",
+      "type:e2e"
+    ]
+  },
+  "scripts": {
+    "e2e": "pnpm --dir ../../../benchmark/e2e-shared exec playwright test --config \"$PWD/playwright.config.ts\"",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@teamspend/e2e-shared": "link:../../../benchmark/e2e-shared"
+  }
+}

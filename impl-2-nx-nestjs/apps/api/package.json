@@ -1,5 +1,5 @@
 {
-  "name": "@org/api",
+  "name": "@teamspend/api",
   "version": "0.0.1",
   "private": true,
   "nx": {

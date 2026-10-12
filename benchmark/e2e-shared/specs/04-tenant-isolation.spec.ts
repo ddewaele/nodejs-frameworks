@@ -33,9 +33,11 @@ test("an org-scoped url cannot be used to read another org's expense by id", asy
 });
 
 test("a user without memberships sees no organisation", async ({ session }) => {
-  const erin = await session.signedInAs("user:erin");
-  expect(await erin.visibleOrgs()).toEqual([]);
-  expect(await erin.org("acme").isAccessible()).toBe(false);
+  // Not erin: spec 01 adds her to an org. user:unverified is known to the IdP only, so it has no
+  // memberships whatever ran before.
+  const una = await session.signedInAs("user:unverified");
+  expect(await una.visibleOrgs()).toEqual([]);
+  expect(await una.org("acme").isAccessible()).toBe(false);
 });
 
 test("a signed-out visitor cannot reach an organisation", async ({ session }) => {

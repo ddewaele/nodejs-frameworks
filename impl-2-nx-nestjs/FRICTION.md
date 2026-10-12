@@ -19,6 +19,11 @@ One entry per time a doc, tool or error cost real effort. Feeds `BENCHMARK.md`.
 | 13 | Milestone doc said "no account linking", but the shared specs sign in as dataset personas (`erin` has no identity row, `bob` only GitHub). The contract and the dataset disagreed | 20 min | Silent link on verified email for M1, documented in `docs/04-milestone-1.md`; confirmation step deferred |
 | 14 | Prisma `$transaction` on an extended client: the tenant scope has to survive inside it. Worked first time, covered by the invitation-accept test | none | Noted for the benchmark: this is where a hand-rolled guard would typically leak |
 | 15 | pnpm resolved newer majors than I had guessed (`@casl/ability` 7, `nodemailer` 10, `zod` 4); per-project `package.json` ranges had to be corrected by hand | 10 min | Always add dependencies with `pnpm add`, never by editing JSON |
+| 16 | Two `@playwright/test` copies (benchmark workspace and this one) trip Playwright's duplicate-package guard: `test.describe.configure() ... called here` | 30 min | One Playwright only: this repo has none; `pnpm e2e` runs the benchmark's binary with this repo's config; the adapter takes `Page` from `e2e-shared` |
+| 17 | TypeScript 6 (Nx) types `Response.json()` as `unknown`; shared code written on 5.9 stopped compiling here | 5 min | Explicit casts in `e2e-shared/src/mail.ts` |
+| 18 | Nx `sync` check fails any non-interactive task (Playwright `webServer`, CI) when a project reference is stale | 10 min | `--skip-sync` on the e2e server commands; `nx sync` after adding imports |
+| 19 | shadcn/ui: the CLI assumes a single-app layout (`components.json`, `@/` aliases). In an Nx monorepo I copied the primitives by hand (Button, Input, Select, Card, Alert) onto Tailwind tokens | 15 min | Revisit when the shared `ui` lib is extracted |
+| 20 | `process.env.BASE_URL` collision, see 10; Vite proxy fixes the cookie / redirect_uri problem for free: the browser only sees `localhost:4200` | none | n/a |
 
 ## Timings so far
 
