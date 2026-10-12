@@ -1,11 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import {
-  Browser,
-  bootApp,
-  MOCK_OIDC_PORT,
-  startOidcMock,
-} from '../testing/harness';
+import { Browser, bootApp, startOidcMock } from '../testing/harness';
 
 try {
   process.loadEnvFile(new URL('../../../../.env', import.meta.url));
@@ -40,13 +35,11 @@ describe.runIf(process.env.DATABASE_URL)('OIDC sign-in (BFF session)', () => {
 
   it('first sign-in creates the user and a session; logout ends it', async () => {
     const b = browser();
-    const email = `newcomer-${MOCK_OIDC_PORT}@example.test`;
-    expect(email).toBeTruthy();
-    await b.signIn(mock.url, 'user:newcomer');
+    await b.signIn(mock.url, 'user:unverified'); // not in the dataset: created on first sign-in
     const me = await b.request('/api/me');
     expect(me.status).toBe(200);
     const body = (await me.json()) as { email: string; orgs: unknown[] };
-    expect(body.email).toContain('newcomer');
+    expect(body.email).toBe('unverified@example.test');
     expect(body.orgs).toEqual([]);
 
     expect(
@@ -64,6 +57,21 @@ describe.runIf(process.env.DATABASE_URL)('OIDC sign-in (BFF session)', () => {
     };
     expect(body.email).toBe('alice@example.test');
     expect(body.orgs.map((o) => o.slug)).toContain('acme');
+  });
+
+  it('links a dataset persona that has no Google identity yet (same verified email)', async () => {
+    const b = browser();
+    await b.signIn(mock.url, 'user:erin'); // dataset user without any identity row
+    const me = (await (await b.request('/api/me')).json()) as {
+      id: string;
+      email: string;
+    };
+    expect(me.email).toBe('erin@example.test');
+    const again = browser();
+    await again.signIn(mock.url, 'user:erin');
+    expect(
+      ((await (await again.request('/api/me')).json()) as { id: string }).id,
+    ).toBe(me.id);
   });
 
   it('is idempotent: signing in twice does not create a second user', async () => {

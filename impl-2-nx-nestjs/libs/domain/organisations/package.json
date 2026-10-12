@@ -20,5 +20,8 @@
       "context:organisations"
     ]
   },
-  "dependencies": {}
+  "dependencies": {
+    "@casl/ability": "^7.0.1",
+    "@teamspend/shared-contracts": "workspace:^"
+  }
 }

@@ -33,11 +33,12 @@ Module boundaries are enforced by `@nx/enforce-module-boundaries` with the depen
 - [x] `/healthz`, `/readyz` (503 when the database is down, recovers)
 - [x] OIDC sign-in through `shared-fixtures/mocks/oidc` (BFF session cookie, PKCE, nonce, JWKS-verified id_token; 7 integration tests)
 - [x] Tenant guard, data layer: `forOrg()` Prisma extension in `libs/infra/prisma/src/tenant.ts` (5 integration tests against the real DB)
-- [ ] Tenant guard, request layer: org-from-URL membership guard + CASL `@Authorize()`
-- [ ] Create org (default categories), invite, accept (Mailpit)
+- [x] Tenant guard, request layer: `TenantGuard` (org from URL, 404 for no access) + CASL `@Authorize()` default-deny, role matrix unit-tested in `domain-organisations`
+- [x] Create org (default categories), invite, accept (Mailpit); 12 API integration tests incl. real email
 - [ ] Receipt upload with signed URL (object storage choice open: see FRICTION.md)
 - [ ] Create expense, submit, approve; audit events
 - [ ] Web UI, `e2e/adapter.ts`, the four shared Playwright specs
-- [ ] API-layer tenant isolation test; Testcontainers for integration tests
+- [x] API-layer tenant isolation test (`orgs.e2e.spec.ts`)
+- [ ] Testcontainers for integration tests (today they use the compose Postgres)
 
 See [FRICTION.md](FRICTION.md) for what cost time so far.

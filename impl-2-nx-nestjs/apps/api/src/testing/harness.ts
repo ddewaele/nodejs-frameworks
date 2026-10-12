@@ -81,6 +81,21 @@ export class Browser {
     return res;
   }
 
+  /** JSON call that returns the status and the parsed body, whatever the status. */
+  async call<T = any>(
+    method: string,
+    path: string,
+    body?: unknown,
+  ): Promise<{ status: number; body: T }> {
+    const res = await this.request(path, {
+      method,
+      headers: body === undefined ? {} : { 'content-type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const text = await res.text();
+    return { status: res.status, body: (text ? JSON.parse(text) : null) as T };
+  }
+
   /** Full sign-in through the mock IdP. Returns the final redirect location on the app. */
   async signIn(
     idp: string,
@@ -122,4 +137,30 @@ export async function bootApp(
   await app.listen(0);
   const url = await app.getUrl();
   return { app, url: url.replace('[::1]', 'localhost') };
+}
+
+const MAILPIT = process.env.MAILPIT_URL ?? 'http://localhost:8125';
+
+/** Polls Mailpit for a message to `to` whose subject contains `subjectPart`; returns its text and links. */
+export async function waitForMail(
+  to: string,
+  subjectPart: string,
+): Promise<{ text: string; links: string[] }> {
+  const query = encodeURIComponent(`to:${to} subject:"${subjectPart}"`);
+  for (let i = 0; i < 50; i++) {
+    const found = (await (
+      await fetch(`${MAILPIT}/api/v1/search?query=${query}`)
+    ).json()) as {
+      messages: { ID: string }[];
+    };
+    const first = found.messages[0];
+    if (first) {
+      const msg = (await (
+        await fetch(`${MAILPIT}/api/v1/message/${first.ID}`)
+      ).json()) as { Text: string };
+      return { text: msg.Text, links: msg.Text.match(/https?:\/\/\S+/g) ?? [] };
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error(`no mail to ${to} with subject containing "${subjectPart}"`);
 }

@@ -16,6 +16,9 @@ One entry per time a doc, tool or error cost real effort. Feeds `BENCHMARK.md`.
 | 10 | Vitest sets `process.env.BASE_URL='/'`, which the OIDC mock read as its public URL, so discovery returned relative endpoints | 20 min | Mock now reads `MOCK_BASE_URL`; the harness also passes `--base-url` |
 | 11 | Nest DI under Vitest needs `emitDecoratorMetadata`, which esbuild does not do; SWC parse errors on decorators until `legacyDecorator` + `decoratorMetadata` are set explicitly | 15 min | `unplugin-swc` with explicit jsc options in `apps/api/vitest.config.mts` |
 | 12 | Nx wants `nx sync` (project references) after every new cross-project import; adds noise to every slice | small | Run `nx sync`; consider `sync.applyChanges` |
+| 13 | Milestone doc said "no account linking", but the shared specs sign in as dataset personas (`erin` has no identity row, `bob` only GitHub). The contract and the dataset disagreed | 20 min | Silent link on verified email for M1, documented in `docs/04-milestone-1.md`; confirmation step deferred |
+| 14 | Prisma `$transaction` on an extended client: the tenant scope has to survive inside it. Worked first time, covered by the invitation-accept test | none | Noted for the benchmark: this is where a hand-rolled guard would typically leak |
+| 15 | pnpm resolved newer majors than I had guessed (`@casl/ability` 7, `nodemailer` 10, `zod` 4); per-project `package.json` ranges had to be corrected by hand | 10 min | Always add dependencies with `pnpm add`, never by editing JSON |
 
 ## Timings so far
 

@@ -2,9 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "outDir": "dist",
-    "types": [
-      "node"
-    ],
+    "types": ["node"],
     "rootDir": "src",
     "tsBuildInfoFile": "dist/tsconfig.app.tsbuildinfo",
     "experimentalDecorators": true,
@@ -19,9 +17,7 @@
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": [
-    "src/**/*.ts"
-  ],
+  "include": ["src/**/*.ts"],
   "exclude": [
     "eslint.config.js",
     "eslint.config.cjs",
@@ -32,7 +28,13 @@
   ],
   "references": [
     {
+      "path": "../../libs/shared/contracts/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/infra/prisma/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/domain/organisations/tsconfig.lib.json"
     },
     {
       "path": "../../libs/domain/identity/tsconfig.lib.json"

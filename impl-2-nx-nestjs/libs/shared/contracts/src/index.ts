@@ -1,1 +1,1 @@
-export * from './lib/shared-contracts.js';
+export * from './lib/shared-contracts.ts';

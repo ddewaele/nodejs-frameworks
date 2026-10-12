@@ -127,7 +127,12 @@ export class AuthService {
     }
   }
 
-  /** First sign-in creates the user. No account linking in M1: an email already owned by another identity is refused. */
+  /**
+   * First sign-in creates the user. A verified email that already belongs to a user (a dataset
+   * persona, or someone who signed in with another provider) links this Google identity to it.
+   * M1 links silently; FR-IAM-01's explicit confirmation step arrives with GitHub support.
+   * An email whose user already has a *different* Google account is refused.
+   */
   private async findOrCreateUser(
     p: ReturnType<typeof profileFromClaims> & { email: string },
   ): Promise<string | null> {
@@ -141,8 +146,21 @@ export class AuthService {
       },
     });
     if (known) return known.userId;
-    if (await this.prisma.user.findUnique({ where: { email: p.email } }))
-      return null;
+    const sameEmail = await this.prisma.user.findUnique({
+      where: { email: p.email },
+      include: { identities: { where: { provider: p.provider } } },
+    });
+    if (sameEmail) {
+      if (sameEmail.identities.length > 0) return null;
+      await this.prisma.identity.create({
+        data: {
+          provider: p.provider,
+          providerAccountId: p.providerAccountId,
+          userId: sameEmail.id,
+        },
+      });
+      return sameEmail.id;
+    }
     const user = await this.prisma.user.create({
       data: {
         id: crypto.randomUUID(),

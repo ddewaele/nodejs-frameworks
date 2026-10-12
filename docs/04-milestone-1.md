@@ -6,7 +6,7 @@ Every stack reaches this checkpoint **before anyone goes deep**. It is small eno
 
 | Layer exercised | Requirement |
 |---|---|
-| Authentication | FR-IAM-01 with **Google only**, through `shared-fixtures/mocks/oidc`. First sign-in creates the user. No account linking, no GitHub, no profile page |
+| Authentication | FR-IAM-01 with **Google only**, through `shared-fixtures/mocks/oidc`. First sign-in creates the user. A verified email that already belongs to a user (every dataset persona) is linked silently; the explicit confirmation step of FR-IAM-01 comes with GitHub. No GitHub, no profile page |
 | Authorization | Roles `owner` / `member` / `approver` enforced server-side. Approval queue only for approver+. No self-approval (§5.2) |
 | Tenancy | Org in the URL (FR-ORG-04). Tenant isolation enforced in one auditable place (spec §7.1) and proven by test |
 | Organisations | FR-ORG-01 create org with default categories. FR-ORG-02 invite by email and accept through a single-use link; mail goes to Mailpit |
