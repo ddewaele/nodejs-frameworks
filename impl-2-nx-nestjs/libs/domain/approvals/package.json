@@ -20,5 +20,8 @@
       "context:approvals"
     ]
   },
-  "dependencies": {}
+  "dependencies": {
+    "@teamspend/shared-contracts": "workspace:^",
+    "@teamspend/domain-expenses": "workspace:^"
+  }
 }

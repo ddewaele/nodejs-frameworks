@@ -20,5 +20,7 @@
       "context:expenses"
     ]
   },
-  "dependencies": {}
+  "dependencies": {
+    "@teamspend/shared-contracts": "workspace:^"
+  }
 }

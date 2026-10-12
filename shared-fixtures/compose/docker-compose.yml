@@ -32,3 +32,24 @@ services:
     profiles: ["stack2"]
     ports:
       - "6389:6379"
+
+  # S3 API in one small container, backed by a plain directory. Enough for presigned PUT/GET,
+  # HEAD and ranged GET; production uses real S3 / R2 / Supabase Storage behind the same calls.
+  s3:
+    image: andrewgaul/s3proxy:latest
+    profiles: ["stack2", "stack5"]
+    ports:
+      - "9125:80"
+    environment:
+      S3PROXY_ENDPOINT: "http://0.0.0.0:80"
+      S3PROXY_AUTHORIZATION: "aws-v2-or-v4"
+      S3PROXY_IDENTITY: "teamspend"
+      S3PROXY_CREDENTIAL: "teamspend-secret"
+      S3PROXY_CORS_ALLOW_ALL: "true"
+      JCLOUDS_PROVIDER: "filesystem"
+      JCLOUDS_FILESYSTEM_BASEDIR: "/data"
+    volumes:
+      - s3data:/data
+
+volumes:
+  s3data:

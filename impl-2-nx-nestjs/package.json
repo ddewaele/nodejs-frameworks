@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "infra:up": "docker compose -f ../shared-fixtures/compose/docker-compose.yml --profile stack2 up -d --wait postgres mailpit",
+    "infra:up": "docker compose -f ../shared-fixtures/compose/docker-compose.yml --profile stack2 up -d --wait postgres mailpit s3",
     "infra:down": "docker compose -f ../shared-fixtures/compose/docker-compose.yml --profile stack2 down",
     "db:generate": "pnpm --filter @teamspend/infra-prisma exec prisma generate",
     "db:migrate": "pnpm --filter @teamspend/infra-prisma exec prisma migrate dev",
@@ -68,6 +68,8 @@
     "webpack-dev-server": "^5.2.1"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1149.0",
+    "@aws-sdk/s3-request-presigner": "^3.1149.0",
     "@casl/ability": "^7.0.1",
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",

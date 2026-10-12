@@ -84,7 +84,8 @@ export function abilityFor(role: Role, userId: string): Ability {
   can('submit', 'Expense', { ownerUserId: userId, status: 'draft' });
 
   if (role === 'approver' || role === 'admin' || role === 'owner') {
-    can('read', 'Expense');
+    // Others' drafts are private to their owner until submitted.
+    can('read', 'Expense', { status: { $ne: 'draft' } });
     can('approve', 'Expense', { status: 'submitted' });
     cannot('approve', 'Expense', { ownerUserId: userId }).because(
       'No self-approval',

@@ -12,6 +12,9 @@
   "include": ["src"],
   "references": [
     {
+      "path": "../../libs/infra/storage"
+    },
+    {
       "path": "../../libs/infra/prisma"
     }
   ]

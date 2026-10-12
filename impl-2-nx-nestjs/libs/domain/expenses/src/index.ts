@@ -1,1 +1,1 @@
-export * from './lib/domain-expenses.js';
+export * from './lib/domain-expenses.ts';

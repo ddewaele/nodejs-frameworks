@@ -55,6 +55,17 @@ describe('abilityFor', () => {
     expect(a.can('manage', 'Invitation')).toBe(false);
   });
 
+  it('approvers see submitted expenses of others, but not their drafts', () => {
+    const a = abilityFor('approver', me);
+    expect(a.can('read', theirs)).toBe(true);
+    expect(
+      a.can('read', subject('Expense', { ownerUserId: 'u2', status: 'draft' })),
+    ).toBe(false);
+    expect(
+      a.can('read', subject('Expense', { ownerUserId: me, status: 'draft' })),
+    ).toBe(true);
+  });
+
   it('approvers approve others, never themselves', () => {
     const a = abilityFor('approver', me);
     expect(a.can('approve', theirs)).toBe(true);

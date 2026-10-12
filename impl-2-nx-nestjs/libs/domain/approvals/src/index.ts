@@ -1,1 +1,1 @@
-export * from './lib/domain-approvals.js';
+export * from './lib/domain-approvals.ts';
