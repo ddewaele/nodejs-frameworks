@@ -1,4 +1,4 @@
-/** Environment-driven settings, with the local-development defaults from docs/04-milestone-1.md §3. */
+/** Environment-driven settings, with the local-development defaults from docs/milestones/m01-vertical-slice.md §3. */
 export const config = {
   /** Public origin of the web app. The API is reached through it at /api (same-origin cookies). */
   appBaseUrl: (process.env.APP_BASE_URL ?? 'http://localhost:4200').replace(

@@ -7,8 +7,8 @@ A reference application implemented five times on different TypeScript stacks, t
 | [01-functional-spec.md](01-functional-spec.md) | What every implementation must do. Technology agnostic. |
 | [02-evaluation-and-definition-of-done.md](02-evaluation-and-definition-of-done.md) | What "done" means beyond features (tests, docs, CI, ops) and the scoring matrix. |
 | [03-shared-fixtures-and-benchmark.md](03-shared-fixtures-and-benchmark.md) | The seed dataset, CSV fixtures, mock servers, shared e2e specs, and load/perf harness that every implementation is measured with. |
-| [04-milestone-1.md](04-milestone-1.md) | The vertical slice every stack reaches first, its contracts and the numbers to record. |
-| [05-milestones.md](05-milestones.md) | All milestones M0 to M13, which requirement lands in which, the order and why, and the decision gates. |
+| [04-milestones.md](04-milestones.md) | The big picture: all milestones M0 to M13, the order and why, where each requirement lands, the decision gates. |
+| [milestones/](milestones/) | One document per milestone: scope, contracts, definition of done, numbers to record. Start with [M1, the vertical slice](milestones/m01-vertical-slice.md). |
 | [stacks/README.md](stacks/README.md) | Constants shared by all stacks, the variables each stack changes, and why. |
 | [stacks/stack-1-react-router-vercel.md](stacks/stack-1-react-router-vercel.md) | React Router v7 framework mode, Drizzle, Neon, Better Auth, Inngest, Vercel |
 | [stacks/stack-2-nx-nestjs-react.md](stacks/stack-2-nx-nestjs-react.md) | Nx, NestJS, React/Vite, Prisma, Supabase Postgres, Auth0, BullMQ, Docker |

@@ -1,7 +1,7 @@
 # Benchmark: stack 2 (Nx + NestJS + React/Vite), milestone 1
 
 Measured on an Apple-silicon Mac, Node 24.21, pnpm, Docker Desktop. Package cache warm unless noted.
-Milestone 1 definition: [`docs/04-milestone-1.md`](../docs/04-milestone-1.md).
+Milestone 1 definition: [`docs/milestones/m01-vertical-slice.md`](../docs/milestones/m01-vertical-slice.md).
 
 **Status: M1 passes.** `pnpm m1` = infra up, migrate, seed, `pnpm check` (typecheck, lint, test, build for 12 projects), then the four shared Playwright specs (11 tests).
 

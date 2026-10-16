@@ -1,4 +1,13 @@
-# Milestone 1 – the vertical slice
+# Milestone 1: Vertical slice
+
+[All milestones](../04-milestones.md) · previous: [M0](m00-foundations.md) · next: [M2](m02-expense-lifecycle.md)
+
+| | |
+|---|---|
+| Size | L |
+| Gate after | G1, see [the overview](../04-milestones.md#6-decision-gates) |
+| Status | Stack 2 passes. Stacks 1, 3, 4, 5 not started |
+
 
 Every stack reaches this checkpoint **before anyone goes deep**. It is small enough to finish in days, broad enough to touch every layer, and identical across stacks, so the first honest comparison happens while changing a stack choice is still cheap.
 
@@ -20,7 +29,7 @@ Every stack reaches this checkpoint **before anyone goes deep**. It is small eno
 
 ## 2. What is out (on purpose)
 
-Imports, budgets and dashboard, reports, integrations and webhooks, public API and API keys, notifications beyond the invitation email, i18n (English only), mobile layout and camera capture, thumbnails and any background job, non-base currencies and FX, rate limiting, observability beyond structured logs and `/healthz`, preview environments, deployment. Each of them is a later milestone, in roughly that order of risk.
+Everything else, each piece in the milestone named in [the overview](../04-milestones.md): edit, delete and the rest of the lifecycle (M2), non-base currencies and FX (M3), GitHub login, members and the audit viewer (M4), thumbnails and background jobs (M5), imports (M6), notifications beyond the invitation email (M7), budgets, dashboard and reports (M8), integrations (M9), public API and rate limiting (M10), i18n, mobile and camera capture (M11), observability beyond structured logs and `/healthz` (M12), preview environments and deployment (M13).
 
 ## 3. Contracts every stack must honour
 
@@ -37,7 +46,7 @@ These exist so the shared Playwright specs (`benchmark/e2e-shared`) run unchange
 
 ## 4. Done means
 
-1. `pnpm verify` ([02 §1.8](02-evaluation-and-definition-of-done.md#18-command-contract)) green from a clean checkout: `check`, integration tests against a real database, and the shared e2e specs.
+1. `pnpm verify` ([02 §1.8](../02-evaluation-and-definition-of-done.md#18-command-contract)) green from a clean checkout: `check`, integration tests against a real database, and the shared e2e specs.
 2. `pnpm e2e` green for all four shared specs (it sets `TEAMSPEND_ADAPTER` itself).
 3. Tenant isolation proven twice: shared spec `04`, and an API-layer integration test in the implementation.
 4. `shared-fixtures` `dataset:verify` passes, and the implementation's seed reproduces the same row counts.
@@ -57,7 +66,7 @@ Fill these into the implementation's `BENCHMARK.md` the day M1 passes.
 | Production bundle, dashboard-equivalent route | gzipped JS of the expense-create route |
 | Friction log | One line per time a doc, tool or error cost more than 30 minutes |
 
-## 6. The decision gate
+## 6. Gate G1
 
 When all five stacks have passed (or been abandoned), compare them in one sitting before continuing. Stop and reconsider a stack if any of these is true:
 
@@ -65,4 +74,4 @@ When all five stacks have passed (or been abandoned), compare them in one sittin
 - A spec contract above cannot be satisfied without a workaround that would repeat in every later feature.
 - Tenant isolation cannot be enforced in a single place on that stack.
 
-Changing a stack choice after M1 is cheap. After M3 it is not.
+Changing a stack choice after M1 is cheap. The next gate, G2 after [M6](m06-csv-imports.md), is where it stops being cheap: see [the overview](../04-milestones.md#6-decision-gates).

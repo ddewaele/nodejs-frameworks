@@ -1,7 +1,7 @@
 # Implementation 2: Nx + NestJS + React
 
 The control group (see [docs/stacks/stack-2-nx-nestjs-react.md](../docs/stacks/stack-2-nx-nestjs-react.md)).
-Current target: [milestone 1](../docs/04-milestone-1.md).
+Current target: [milestone 1](../docs/milestones/m01-vertical-slice.md).
 
 ## Quick start
 
