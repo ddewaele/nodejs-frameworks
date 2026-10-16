@@ -24,14 +24,60 @@ export default [
           // whose sourceTag it carries: the scope rule AND its context rule.
           depConstraints: [
             { sourceTag: 'scope:app', onlyDependOnLibsWithTags: ['*'] },
-            { sourceTag: 'scope:domain', onlyDependOnLibsWithTags: ['scope:domain', 'scope:shared'] },
-            { sourceTag: 'scope:infra', onlyDependOnLibsWithTags: ['scope:shared'] },
-            { sourceTag: 'scope:shared', onlyDependOnLibsWithTags: ['scope:shared'] },
-            { sourceTag: 'context:identity', onlyDependOnLibsWithTags: ['context:identity', 'context:audit', 'scope:shared'] },
-            { sourceTag: 'context:organisations', onlyDependOnLibsWithTags: ['context:organisations', 'context:identity', 'context:audit', 'scope:shared'] },
-            { sourceTag: 'context:expenses', onlyDependOnLibsWithTags: ['context:expenses', 'context:organisations', 'context:identity', 'context:audit', 'scope:shared'] },
-            { sourceTag: 'context:approvals', onlyDependOnLibsWithTags: ['context:approvals', 'context:expenses', 'context:organisations', 'context:identity', 'context:audit', 'scope:shared'] },
-            { sourceTag: 'context:audit', onlyDependOnLibsWithTags: ['context:audit', 'scope:shared'] },
+            {
+              sourceTag: 'scope:domain',
+              onlyDependOnLibsWithTags: ['scope:domain', 'scope:shared'],
+            },
+            {
+              sourceTag: 'scope:infra',
+              onlyDependOnLibsWithTags: ['scope:shared'],
+            },
+            {
+              sourceTag: 'scope:shared',
+              onlyDependOnLibsWithTags: ['scope:shared'],
+            },
+            {
+              sourceTag: 'context:identity',
+              onlyDependOnLibsWithTags: [
+                'context:identity',
+                'context:audit',
+                'scope:shared',
+              ],
+            },
+            {
+              sourceTag: 'context:organisations',
+              onlyDependOnLibsWithTags: [
+                'context:organisations',
+                'context:identity',
+                'context:audit',
+                'scope:shared',
+              ],
+            },
+            {
+              sourceTag: 'context:expenses',
+              onlyDependOnLibsWithTags: [
+                'context:expenses',
+                'context:organisations',
+                'context:identity',
+                'context:audit',
+                'scope:shared',
+              ],
+            },
+            {
+              sourceTag: 'context:approvals',
+              onlyDependOnLibsWithTags: [
+                'context:approvals',
+                'context:expenses',
+                'context:organisations',
+                'context:identity',
+                'context:audit',
+                'scope:shared',
+              ],
+            },
+            {
+              sourceTag: 'context:audit',
+              onlyDependOnLibsWithTags: ['context:audit', 'scope:shared'],
+            },
           ],
         },
       ],

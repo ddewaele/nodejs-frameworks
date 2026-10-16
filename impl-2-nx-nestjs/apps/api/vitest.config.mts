@@ -5,7 +5,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig(() => ({
   root: import.meta.dirname,
   cacheDir: '../../node_modules/.vite/apps/api',
-  plugins: [swc.vite({
+  plugins: [
+    swc.vite({
       module: { type: 'es6' },
       jsc: {
         target: 'es2022',
@@ -13,7 +14,8 @@ export default defineConfig(() => ({
         transform: { legacyDecorator: true, decoratorMetadata: true },
         keepClassNames: true,
       },
-    })],
+    }),
+  ],
   test: {
     name: 'api',
     watch: false,

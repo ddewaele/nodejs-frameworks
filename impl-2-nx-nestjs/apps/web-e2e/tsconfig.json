@@ -8,12 +8,8 @@
     "allowImportingTsExtensions": true,
     "module": "esnext",
     "moduleResolution": "bundler",
-    "types": [
-      "node"
-    ],
+    "types": ["node"],
     "declarationMap": false
   },
-  "include": [
-    "*.ts"
-  ]
+  "include": ["*.ts"]
 }

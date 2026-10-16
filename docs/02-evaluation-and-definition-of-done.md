@@ -14,7 +14,7 @@ An implementation is "done" when every box below is ticked. The checklist is del
 - [ ] All 15 screens exist with empty / loading / error states
 
 ### 1.2 Code structure
-- [ ] Monorepo with one root install, one root `typecheck`, `lint`, `test`, `build` command
+- [ ] Monorepo with one root install and the command contract of §1.8 (`pnpm bootstrap`, `dev`, `check`, `test`, `verify`, ...), spelled identically in all five stacks
 - [ ] Each bounded context is a separate package or library with an explicit public API (index/barrel) and a documented dependency direction
 - [ ] Dependency rule enforced by tooling (lint rule, module-boundary rule, or package visibility), not convention
 - [ ] Shared validation schemas used by UI, API, jobs, and public API
@@ -41,7 +41,7 @@ An implementation is "done" when every box below is ticked. The checklist is del
 - [ ] Pipeline total time recorded (it is one of the benchmark numbers)
 
 ### 1.5 Operations
-- [ ] One-command local setup (`pnpm dev` or documented equivalent) including local or branched database, object storage emulator, queue, and mail catcher
+- [ ] One-command local setup: `pnpm bootstrap` once, then `pnpm dev` (§1.8), including local or branched database, object storage emulator, queue, mail catcher and the shared mock identity provider
 - [ ] Database migrations versioned, applied in CI, rollback documented
 - [ ] Structured logging, tracing, metrics, error tracking wired and demonstrated with a screenshot of one import traced end to end
 - [ ] `/healthz` and `/readyz`
@@ -51,7 +51,7 @@ An implementation is "done" when every box below is ticked. The checklist is del
 - [ ] Runbook: what to do when the queue backs up, when an integration fails, when a migration fails
 
 ### 1.6 Documentation
-- [ ] `README.md`: what, how to run, how to test, how to deploy, in under five minutes of reading
+- [ ] `README.md`: what, how to run, how to test, how to deploy, in under five minutes of reading, and containing the quick start, commands table and services table required by §1.8
 - [ ] Architecture overview with a C4 context and container diagram
 - [ ] Architecture Decision Records (ADRs) for every non-obvious choice, in `docs/adr/`
 - [ ] Generated API reference (OpenAPI → hosted docs page)
@@ -64,6 +64,70 @@ An implementation is "done" when every box below is ticked. The checklist is del
 - [ ] Threat model (one page, STRIDE per bounded context is enough)
 - [ ] Security headers verified with an automated check
 - [ ] Manual pass through OWASP ASVS L2 checklist with findings logged
+
+### 1.8 Command contract
+
+Every implementation answers the same commands, run from the implementation's root, spelled the same way. How a command is implemented differs per stack (that difference is the point of the benchmark); that it exists and what it promises does not. A new developer, or an AI agent, should never have to read a `package.json` to find out how to start, test or reset a stack.
+
+| Command | Promise | Needs Docker / services? |
+|---|---|---|
+| `pnpm bootstrap` | **Once per clone, safe to repeat.** Install dependencies, start local services, apply migrations, load the seed dataset. After it, `pnpm dev` works | starts them |
+| `pnpm dev` | **The one command for daily work.** Starts everything needed to use the app in a browser, in one terminal: the app, its API or functions, workers and the mock identity provider. Prints the URLs and the sign-in personas. Ctrl+C stops what it started; Docker services keep running | yes, assumes `bootstrap` ran |
+| `pnpm infra:up` / `pnpm infra:down` | Start / stop the local services: database, object storage emulator, mail catcher, queue |  |
+| `pnpm seed` | Reset the data to the reference dataset from `shared-fixtures`, verified against its manifest. Idempotent | database, storage |
+| `pnpm db:migrate` | Developer workflow: create and apply a migration (or push the schema) | database |
+| `pnpm db:deploy` | Apply committed migrations, the way CI and production do | database |
+| `pnpm typecheck` · `pnpm lint` | Whole repo, including module-boundary rules | no |
+| `pnpm format` · `pnpm format:check` | Write / verify formatting | no |
+| `pnpm test` | Unit and component tests only. Fast enough for an agent loop (target: under 30 s) | **no** |
+| `pnpm test:integration` | Integration tests against a real database, storage emulator and mocks | yes |
+| `pnpm build` | Production build of every deployable | no |
+| `pnpm check` | `format:check`, `typecheck`, `lint`, `test`, `build`. The fast gate before every commit | **no** |
+| `pnpm e2e` | The shared Playwright specs. **A one-shot:** starts what it needs (reusing what is already running), runs the specs, stops what it started, exits with the result | starts them |
+| `pnpm verify` | Everything from a clean state: services up, migrate, seed, `check`, `test:integration`, `e2e`. What CI runs, and the definition of "milestone passes" | starts them |
+
+Later milestones add, under the same rules: `pnpm load` (k6), `pnpm bundle:size`, `pnpm deploy:preview`, `pnpm deploy:prod`, `pnpm docs` (Storybook and API reference).
+
+Rules:
+
+1. **Never delete a command because the stack has no such concept.** Map it to the nearest equivalent and say so in the README (`db:migrate` on Convex is a schema push, `infra:up` on Cloudflare is `wrangler dev` with local bindings). If it truly does nothing, it prints why and exits 0.
+2. **Do not name a script after a pnpm built-in.** `pnpm setup`, `pnpm deploy`, `pnpm init` and `pnpm install` run pnpm's own command, not the script. This is why the contract says `bootstrap` and `deploy:preview`.
+3. **`check` and `test` need no running services.** That keeps the pre-commit gate and agent loops fast and lets CI run them without Docker. Anything that touches a database is `test:integration`.
+4. **`dev` prints a banner**: app URL, API URL, mail catcher URL, and which personas to sign in as. Nobody should have to remember a port.
+5. **`bootstrap` and `dev` are measured** (dimension 17): time from clone to a signed-in browser following only the README, and time from `pnpm dev` to the first successful page load.
+6. **The shared pieces are fixed across stacks**: the mock identity provider (4400), the webhook target (4401), Mailpit (SMTP 1125, UI 8125) and the dataset. The app port and the database port are stack-specific and listed in the README.
+7. **Extra commands are allowed** (a stack may need `pnpm sst:diff`), but they come after the contract in the README and never replace one of its commands.
+
+What each stack typically puts behind the two commands that differ most:
+
+| Stack | `bootstrap` also does | `dev` starts |
+|---|---|---|
+| 1 React Router / Vercel | Postgres (local or Neon branch), Inngest dev server config | React Router dev server, Inngest dev server, mock IdP |
+| 2 Nx / NestJS | Postgres, Mailpit, S3 emulator, Prisma migrate + generate | mock IdP, NestJS API, Vite SPA (later: worker, Redis) |
+| 3 Cloudflare | local D1 and R2 state, `wrangler d1 migrations apply --local` | `wrangler dev` (Worker, Queues, Durable Objects, local bindings), Vite SPA, mock IdP |
+| 4 TanStack Start / Convex | Convex dev deployment or local backend, Clerk test keys | `convex dev`, TanStack Start dev server, mock IdP |
+| 5 AWS / SST | LocalStack, Step Functions Local, Postgres | `sst dev` or local Hono server against LocalStack, Vite SPA, mock IdP |
+
+A README that follows the contract starts like this (stack 2 is the reference example in [`impl-2-nx-nestjs/README.md`](../impl-2-nx-nestjs/README.md)):
+
+````md
+## Quick start
+
+```sh
+nvm use          # Node 24
+pnpm bootstrap   # once: install, services, migrate, seed
+pnpm dev         # app on http://localhost:4200
+```
+
+Sign in as user:alice (owner), user:bob (approver) or user:carol (member).
+
+## Commands <- the table above, with a "Maps to" column for this stack
+
+## Services and ports <- every local URL and port, and what owns it
+
+## Troubleshooting <- port clashes, stale containers, how to reset everything
+````
+
 
 ---
 
@@ -89,7 +153,7 @@ Score each row 1–5 (5 is best) with a one-line justification and, where possib
 | 14 | **Observability** | Trace continuity browser→API→job→outbound; log correlation | Screenshot of one end-to-end trace; effort |
 | 15 | **Performance** | Core Web Vitals, bundle size, cold start, API latency | Numbers from Lighthouse CI and k6 |
 | 16 | **Deployment & infra** | IaC, preview envs, rollback, vendor lock-in | Time from merge to live, steps to leave the platform |
-| 17 | **Local developer experience** | Cold start of dev server, HMR, typecheck time, monorepo caching, generators | Measured seconds; onboarding time for a new developer following the README |
+| 17 | **Local developer experience** | Cold start of dev server, HMR, typecheck time, monorepo caching, generators | Measured seconds; time from clone to a signed-in browser following only the README (`pnpm bootstrap`, `pnpm dev`, §1.8) |
 | 18 | **Modularity** | Boundaries enforced by tooling, package graph clarity | Dependency graph image; number of violations blocked by tooling during development |
 | 19 | **Documentation** | Quality of generated docs, ADRs, Storybook | Reviewer judgement |
 | 20 | **AI-assisted development** | How well coding agents work in the repo: conventions discoverable, tests fast enough for agent loops, AGENTS.md | Run the same three feature tasks with the same agent on each repo; count iterations and review comments |

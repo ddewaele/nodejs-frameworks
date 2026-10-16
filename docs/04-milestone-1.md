@@ -37,8 +37,8 @@ These exist so the shared Playwright specs (`benchmark/e2e-shared`) run unchange
 
 ## 4. Done means
 
-1. `pnpm test` (or Nx equivalent) green from a clean checkout, including integration tests against a real database.
-2. `TEAMSPEND_ADAPTER=… playwright test` green for all four shared specs against the locally running stack.
+1. `pnpm verify` ([02 §1.8](02-evaluation-and-definition-of-done.md#18-command-contract)) green from a clean checkout: `check`, integration tests against a real database, and the shared e2e specs.
+2. `pnpm e2e` green for all four shared specs (it sets `TEAMSPEND_ADAPTER` itself).
 3. Tenant isolation proven twice: shared spec `04`, and an API-layer integration test in the implementation.
 4. `shared-fixtures` `dataset:verify` passes, and the implementation's seed reproduces the same row counts.
 5. `BENCHMARK.md` has the M1 rows below filled in.

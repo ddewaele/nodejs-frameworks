@@ -7,31 +7,31 @@ Milestone 1 definition: [`docs/04-milestone-1.md`](../docs/04-milestone-1.md).
 
 ## Effort
 
-| Part | What was built | Notes |
-|---|---|---|
-| Setup | Nx workspace, module-boundary lint, Prisma schema, dataset seed, health | Prisma 7 inside the Nest webpack build cost about an hour (friction #3) |
-| Auth | OIDC code + PKCE, BFF session, default-deny guard | |
-| Tenancy and orgs | `forOrg()` scope, CASL abilities, create org, invitations, Mailpit | |
-| Upload | S3-compatible storage, presigned PUT, magic-byte check, download redirect | S3Proxy chosen after MinIO was archived |
-| Expenses and approvals | Create, submit, approve, reject, queue, audit | |
-| UI | Sign-in, orgs, members, invitations, expenses, approvals, adapter | |
+| Part                   | What was built                                                            | Notes                                                                   |
+| ---------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Setup                  | Nx workspace, module-boundary lint, Prisma schema, dataset seed, health   | Prisma 7 inside the Nest webpack build cost about an hour (friction #3) |
+| Auth                   | OIDC code + PKCE, BFF session, default-deny guard                         |                                                                         |
+| Tenancy and orgs       | `forOrg()` scope, CASL abilities, create org, invitations, Mailpit        |                                                                         |
+| Upload                 | S3-compatible storage, presigned PUT, magic-byte check, download redirect | S3Proxy chosen after MinIO was archived                                 |
+| Expenses and approvals | Create, submit, approve, reject, queue, audit                             |                                                                         |
+| UI                     | Sign-in, orgs, members, invitations, expenses, approvals, adapter         |                                                                         |
 
 Wall-clock hours are **not recorded**: the work was done with an AI assistant in long sessions and the commits are batched, so git timestamps say nothing about effort. Record hours properly for the human-driven stacks, and treat this row as "n/a, not comparable".
 
 ## Measurements
 
-| Metric | Result |
-|---|---|
-| Cold install | not measured this round (needs a wiped store and `node_modules`); warm `pnpm install` after a dependency change: 2 to 10 s |
-| Build, all 12 projects, Nx cache skipped | 3.0 s (incremental `tsc` state present, so a true cold build is slower) |
-| Typecheck + lint, all projects | 7.3 s |
-| Dev server start | web (Vite): 0.8 s to first response; API (built bundle, `node dist/main.js`): 0.5 s to `/readyz` |
-| Unit + component tests (6 libs, web) | 2.8 s |
-| Integration tests (API, Prisma tenant scope, storage), real Postgres, S3 emulator, OIDC mock | 5.3 s: 39 API, 7 Prisma, 5 storage tests |
-| End-to-end (shared specs, 11 tests, one worker) | 36 s, plus about 12 s global setup (re-seed) |
-| Seed: 15 000 expenses, 40 980 audit events, 4 500 receipt rows and files | 11.9 s |
-| Production bundle, expense-create route, gzipped JS | about 159 kB (entry 74, router 24, React runtime chunk 23, session/query 21, zod 12, route 2); budget is 250 kB |
-| Add one field (`reference`, nullable text) end to end | **8 files, 24 lines**: Prisma schema, migration (generated), shared Zod schema and response type, API mapper, API service, form, details page, one test assertion |
+| Metric                                                                                       | Result                                                                                                                                                            |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cold install                                                                                 | not measured this round (needs a wiped store and `node_modules`); warm `pnpm install` after a dependency change: 2 to 10 s                                        |
+| Build, all 12 projects, Nx cache skipped                                                     | 3.0 s (incremental `tsc` state present, so a true cold build is slower)                                                                                           |
+| Typecheck + lint, all projects                                                               | 7.3 s                                                                                                                                                             |
+| Dev server start                                                                             | web (Vite): 0.8 s to first response; API (built bundle, `node dist/main.js`): 0.5 s to `/readyz`                                                                  |
+| Unit + component tests (6 libs, web)                                                         | 2.8 s                                                                                                                                                             |
+| Integration tests (API, Prisma tenant scope, storage), real Postgres, S3 emulator, OIDC mock | 5.3 s: 39 API, 7 Prisma, 5 storage tests                                                                                                                          |
+| End-to-end (shared specs, 11 tests, one worker)                                              | 36 s, plus about 12 s global setup (re-seed)                                                                                                                      |
+| Seed: 15 000 expenses, 40 980 audit events, 4 500 receipt rows and files                     | 11.9 s                                                                                                                                                            |
+| Production bundle, expense-create route, gzipped JS                                          | about 159 kB (entry 74, router 24, React runtime chunk 23, session/query 21, zod 12, route 2); budget is 250 kB                                                   |
+| Add one field (`reference`, nullable text) end to end                                        | **8 files, 24 lines**: Prisma schema, migration (generated), shared Zod schema and response type, API mapper, API service, form, details page, one test assertion |
 
 ### Where the field change goes
 
