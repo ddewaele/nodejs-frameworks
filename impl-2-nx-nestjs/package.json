@@ -15,7 +15,9 @@
     "build": "nx run-many -t build",
     "check": "nx run-many -t typecheck lint test build",
     "e2e": "pnpm --filter @teamspend/web-e2e e2e",
-    "m1": "pnpm infra:up && pnpm db:deploy && pnpm db:generate && pnpm seed && pnpm check && pnpm e2e"
+    "m1": "pnpm infra:up && pnpm db:deploy && pnpm db:generate && pnpm seed && pnpm check && pnpm e2e",
+    "setup": "pnpm install && pnpm infra:up && pnpm db:deploy && pnpm db:generate && pnpm seed",
+    "dev": "concurrently -k -n idp,api,web -c blue,green,magenta \"pnpm --dir ../shared-fixtures/mocks/oidc start\" \"nx build api --skip-sync && node --env-file=.env apps/api/dist/main.js\" \"nx dev web --skip-sync\""
   },
   "private": true,
   "devDependencies": {
@@ -47,6 +49,7 @@
     "@vitejs/plugin-react": "^6.0.0",
     "@vitest/coverage-v8": "~4.1.0",
     "@vitest/ui": "~4.1.0",
+    "concurrently": "^10.0.6",
     "eslint": "^9.8.0",
     "eslint-config-prettier": "^10.0.0",
     "eslint-plugin-import": "2.31.0",
